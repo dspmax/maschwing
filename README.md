@@ -1,14 +1,29 @@
 # Maschwing
 
-Browse Maschine+ over Wi-Fi, audition sounds and take a set of files back to your computer. **Experimental build.** The device service is read-only. Uploads, installs and automatic sync are future work.
+A Wi-Fi companion for **Native Instruments Maschine+ (Maschine Plus)**. Find a project, search your presets, audition a sample and download a copy from your browser. Leave the SD card in and USB Storage off.
 
-**[Download the source ZIP](https://github.com/dspmax/maschwing/archive/refs/heads/main.zip)** · [Make a library view](EXTENDING.md) · [Device setup](device/README.md) · [Roadmap](ROADMAP.md)
+## [Get Alpha 1](https://github.com/dspmax/maschwing/releases/tag/v0.1.0-alpha.1)
+
+| What you want to do | Download |
+| --- | --- |
+| Browse your Maschine+ over Wi-Fi | [Maschwing-Start.zip](https://github.com/dspmax/maschwing/releases/download/v0.1.0-alpha.1/Maschwing-Start.zip) |
+| Try six-digit pairing and the Tile Drift screensaver offline | [Maschwing-Preview.zip](https://github.com/dspmax/maschwing/releases/download/v0.1.0-alpha.1/Maschwing-Preview.zip) |
+
+Extract the whole ZIP and open **START-HERE.html**. Neither download needs desktop Python.
+
+**On hardware** the starter opens a temporary, read-only session using a private link. Use NativeOS 2.4.0, an exFAT card and a computer with OpenSSH. Use trusted private Wi-Fi only. HTTP is unencrypted. Read the setup guide before unlocking Advanced Features. Turn SSH off when finished.
+
+**In the offline preview** you can pair with a simulated instrument or frame your own photo across two displays. No hardware required. The on-device Manager and screensaver installer are still private.
 
 > **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](SAFETY.md) before connecting.
 
-## First five minutes
+## Explore the developer build
 
-1. Extract the ZIP. Open **web/index.html** directly on a computer. The demo generates its own sounds. You can leave your Maschine+ off.
+The rest of this page describes the development source on `main`. For the exact Alpha 1 source, use the [release tag](https://github.com/dspmax/maschwing/tree/v0.1.0-alpha.1).
+
+**[Download the source ZIP](https://github.com/dspmax/maschwing/archive/refs/heads/main.zip)** · [Make a library view](EXTENDING.md) · [Device setup](device/README.md) · [Roadmap](ROADMAP.md)
+
+1. Extract the source ZIP. Open **web/index.html** directly on a computer. The demo generates its own sounds. You can leave your Maschine+ off.
 2. Click **Views → Drum hits**. Preview a kick, pick a snare, check both and choose **Review**. Download a ZIP with the original library folder names.
 3. To try a community-style filter, import [liquid-drums.json](examples/views/liquid-drums.json) under **Views**. These JSON definitions filter existing results in your browser. [See the format and examples](EXTENDING.md).
 4. For a real instrument, read the [device guide](device/README.md) first. Only startup, browsing and a single file download were confirmed on the earlier hardware build. The new features still need independent testing.
@@ -37,7 +52,7 @@ The device browser focuses on library utilities. The standalone sequencer remain
 
 [Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
 
-## Which version should I use?
+## Developer options
 
 - **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
 - **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. Add `--mirror` to opt in to dual-screen snapshots via NI MCP. Leave MCP off for ordinary browsing.
@@ -59,7 +74,7 @@ The bigger idea is one place to work with your music, see what's on both display
 
 Hardware uploads, deleting files and installing extensions are outside this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
 
-## Try it on Windows
+## Legacy Windows bridge
 
 Use Python 3.11 or newer with the Windows OpenSSH client. The device check currently accepts **NativeOS 2.4.0** with an exFAT SD card. Leave USB Storage mode off. No extra Python packages are required.
 

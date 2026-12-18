@@ -1,14 +1,44 @@
 # Maschwing
 
-A browser companion for Native Instruments Maschine+ over Wi-Fi.
+**A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
 
-The idea started with a simple frustration. I wanted to grab a sample from my Maschine+ without pulling the SD card or switching into USB Storage mode. Now there's a small Windows prototype, and I'd love help making it useful to other musicians.
+I wanted to grab a sample from my Maschine+ without pulling the SD card or going into USB Storage mode. After a few card repairs, even copying a single WAV felt like a gamble. That's where Maschwing started.
 
-**Early development.** The first focus is browsing the card, previewing WAVs and checking that a file you download matches the original. Hardware testing, especially with different cards and multiple units on one network, is welcome.
+The bigger idea is one place to work with your music, see what's on both displays and find extensions that other musicians have actually tried. If three people want a better sample browser, let's give them a shared one to improve.
 
-## Get involved
+**Experimental Windows prototype.** The original browser has browsed a physical Maschine+ card. This build needs testing on hardware. Keep a backup of your music.
 
-[Open an issue](https://github.com/dspmax/maschwing/issues) with the workflow you want to improve, the device software version and what you tried. Keep passwords, private network details, music, screenshots of sensitive information and NI resource exports out of public reports.
+| Area | In this prototype | Next |
+| --- | --- | --- |
+| Files | Browse exFAT folders, preview WAVs on the PC and verify individual downloads with SHA-256 | [Upload a WAV without overwriting anything](https://github.com/dspmax/maschwing/issues/1) |
+| Live View | Capture both screens via MCP, refresh on demand or every two seconds, optionally control playback | [Measure lag and audio impact](https://github.com/dspmax/maschwing/issues/2) |
+| Community | [Catalog format and review process](catalog/README.md) for VST plug-ins, Lua scripts and tools | [Propose a first listing](https://github.com/dspmax/maschwing/issues/3) |
+
+There is no upload, delete or extension installer in this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
+
+## Try it on Windows
+
+Use Python 3.11 or newer with the Windows OpenSSH client. The device check currently accepts **NativeOS 2.4.0** with an exFAT SD card. Leave USB Storage mode off. No extra Python packages are required.
+
+1. Read [NI's Maschine Plus Lab guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) and the device's `/AGENTS.md`. Use a trusted private network. Enable SSH only if comfortable with root access. Verify the device's SSH key before trusting it. The app requires an existing trusted entry for `maschine-plus.local` and refuses changed keys.
+2. Download and inspect [maschwing.py](maschwing.py). From PowerShell in its folder, run the following. The first command works offline.
+
+```powershell
+python -I -B .\maschwing.py --self-test
+python -I -B .\maschwing.py
+```
+
+3. Enter the device password at the SSH prompt only. A browser tab opens on your PC. Keep the full local URL private. Try a short WAV you can afford to lose. Downloads go to a new folder under `Downloads\Maschine-M01`. The limit is 64 MiB per supported file and 5,000 entries per folder.
+4. For **Live View**, turn on MCP Server on Maschine+ and select the tab. **NI's MCP server has no password. Anyone on the network can control the device while it is enabled.** Switch it off when finished. Play and Stop require launching with `--transport` and pressing a button. Check playback on the hardware if a command times out.
+5. Click **Disconnect** and disable device services you no longer need. Disconnecting does not stop playback or turn off SSH or MCP.
+
+The browser listens on the PC's loopback interface. One short-lived Python process runs on the device over SSH. Inspect that code offline with `--preview`. SD access is read-only in this prototype. The optional NI discoveries scan records matching documentation and exported script references under `Downloads\Maschwing\Surveys` on the PC. Keep those reports private.
+
+## Join in
+
+Musicians can [report a hardware test](https://github.com/dspmax/maschwing/issues/new?template=hardware.md). Developers can [pick an open issue](https://github.com/dspmax/maschwing/issues) or [propose an extension](https://github.com/dspmax/maschwing/issues/new?template=extension.md). Start with [how we review changes](CONTRIBUTING.md). Share the exact release and firmware you tested, including what broke.
+
+**License pending.** Please use issues for ideas and test reports while we settle the license for code contributions.
 
 ## Inspiration
 

@@ -1,0 +1,19 @@
+{
+  "id": "example-delay",
+  "name": "Example Delay (fictional)",
+  "kind": "effect",
+  "author": "Example Artist",
+  "source": "https://example.org/delay",
+  "release": "https://example.org/delay/releases/v0.1.0",
+  "version": "0.1.0",
+  "license": "MIT",
+  "firmware": [
+    "2.4.0"
+  ],
+  "permissions": "Loads in the audio process. Describe file and network access here.",
+  "install": "Replace with the author's exact installation steps.",
+  "remove": "Replace with removal and recovery steps.",
+  "limitations": "Fictional entry for the validator only.",
+  "status": "experimental",
+  "reports": []
+}

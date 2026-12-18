@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Maschwing · Maschine+</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><i></i>Maschwing</div><span id="mode">Connecting</span><button id="end" hidden>End session</button></header>
+<main>
+<div class="top"><div><small>MASCHINE+ &nbsp; / &nbsp; <span id="source">SD CARD</span></small><h1 id="title">Files</h1></div>
+<button id="add" class="primary" hidden>＋ Upload WAV</button><input id="file" type="file" accept=".wav,audio/wav" hidden></div>
+<nav><button id="files" aria-current="page">Files</button><button id="live">Live View</button><button id="community">Community</button></nav>
+<p id="message" role="status"></p>
+<section id="library">
+<form id="search"><input id="query" type="search" placeholder="Search the SD card by name" aria-label="Search the SD card" maxlength="80"><button>Search</button></form>
+<div id="crumbs"></div>
+<div id="preview" hidden><strong id="track"></strong><audio controls id="audio"></audio></div>
+<div id="rows"></div>
+<footer><span id="count"></span><span id="space"></span></footer>
+</section>
+<section id="displays" hidden><p>Capture both displays. Use MCP only on trusted Wi-Fi and turn it off when finished. It has no password.</p><button id="capture">Refresh screens</button><img id="image" alt="Both Maschine+ screens" hidden></section>
+<section id="catalog" hidden><h2>Plug-ins &amp; scripts</h2><p>The catalog is open for proposals. Include your release, what it changes, how to remove it and which firmware you've tested.</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/dspmax/maschwing/issues/3">Join the catalog discussion ↗</a></section>
+</main></body></html>

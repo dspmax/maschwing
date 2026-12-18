@@ -2,11 +2,19 @@
 
 **A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
 
+## Start here
+
+- **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
+- **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. No MCP or system control endpoints.
+- **Windows users** can continue using the original SSH bridge below for verified downloads and experimental MCP Live View.
+
+## Why Maschwing
+
 I wanted to grab a sample from my Maschine+ without pulling the SD card or going into USB Storage mode. After a few card repairs, even copying a single WAV felt like a gamble. That's where Maschwing started.
 
 The bigger idea is one place to work with your music, see what's on both displays and find extensions that other musicians have actually tried. If three people want a better sample browser, let's give them a shared one to improve.
 
-**Experimental Windows prototype.** The original browser has browsed a physical Maschine+ card. This build needs testing on hardware. Keep a backup of your music.
+**Experimental Windows prototype.** A user has confirmed SD browsing and a download from a physical Maschine+. The separate device-hosted service needs its own hardware tests. Keep a backup of your music.
 
 | Area | In this prototype | Next |
 | --- | --- | --- |

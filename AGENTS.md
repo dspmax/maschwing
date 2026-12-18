@@ -1,0 +1,23 @@
+# Start here
+
+Maschwing is an independent browser companion for Maschine+. This repository is the complete public starting point. No home lab, SSH credentials or physical instrument are required for offline work.
+
+1. Read README.md, CONTRIBUTING.md and [the simulator brief](SIMULATOR.md). Check open issues before duplicating work.
+2. Open web/index.html directly for synthetic data. Keep web/app.js transport-independent. Use web/demo.js for offline fixtures. Run the tests below before and after changes.
+3. The standard Windows bridge in maschwing.py and the experimental device service in device/ have different capabilities. Do not expose the bridge or forward its privileged operations on a LAN. The device service has only list, file and end actions. Keep the allowlist, mount checks, time limits, private-device isolation, path validation and read-only defaults intact.
+4. Work offline by default. Do not deploy, access hardware, publish releases, run incoming binaries or change device settings as part of a routine build. Hardware tests need a designated owner, a saved project and a separate test plan. Read the instrument's /AGENTS.md first on an authorized device session.
+5. Keep source provenance clear. Use original code and synthetic music. No vendor firmware, exported scripts, screenshots of user data, device images, keys, session links or private logs in commits. Link upstream documentation. Review the specific license before importing dependencies or examples.
+6. Keep experimental work separate. Report simulated results and hardware evidence separately. Never describe a browser mockup as the real Maschine engine.
+
+## Offline checks
+
+```sh
+python -I -B maschwing.py --self-test
+python -I -B tools/check_catalog.py
+python -I -B device/test_web.py
+python -I -B device/launch.py --check
+node tools/check_ui.cjs
+node tools/test_demo.cjs
+```
+
+Use Python 3.11+ and Node 20+. Linux CI exercises file descriptors and symlink rejection. The Windows run skips that case.

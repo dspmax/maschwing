@@ -1,12 +1,12 @@
 # Maschwing roadmap
 
-A useful session starts with a sound and ends with something a musician can keep. One example is finding a neglected snare on the card, hearing it in a groove and taking the groove into a DAW. Keep the instrument playing while the phone handles the fiddly work.
+Maschine is the place to play and compose. Maschwing should make the jobs around it easier. Start with a real task like getting files off the card without interrupting playback, locating the right preset or figuring out which samples a project needs.
 
 ## Interaction principles
 
 Keep hands on Maschine for playing and recording. Let the companion handle finding, comparing, preparing and exporting. Keep controls with the sound they affect. Show the current instrument, selected sound and destination before a change. A phone should put the most useful touch targets in reach. A tablet should keep the relevant display and controls together. A computer should support keyboard navigation and batch work. Test a complete musical task before adding another tab.
 
-The first touch experiment is **Shape a sound** inside Beat sketch. Tap a pad to focus its four local controls. Compare with bypass, then bounce WAV to keep the changes. Tuning changes speed and pitch together. Tone is a low-pass filter. No controls are sent to hardware. This is the interaction to evaluate before adding live plug-in mappings.
+Prioritize touch interfaces for existing sounds and plug-ins. The offline sound-shaping prototype is a reference for control size and feedback.
 
 ## What shaped this order
 
@@ -14,7 +14,7 @@ Musicians describe [sorting sample packs](https://community.native-instruments.c
 
 ## Resource budget
 
-Use the instrument for the music. The browser draws the UI and waveforms, decodes previews, renders the beat, processes photos and builds ZIPs. No cloud assets, external fonts, background indexer or periodic device status polling. Search runs on submit. A selection change cancels the previous preview request. The optional mirror starts on demand, defaults to five seconds between completed requests and pauses outside its view. The browser pauses screen animation when hidden.
+Use the instrument for the music. The browser draws the UI and waveforms, decodes previews, processes photos and builds ZIPs. No cloud assets, external fonts, background indexer or periodic device status polling. Search runs on submit. A selection change cancels the previous preview request. The optional mirror starts on demand, defaults to five seconds between completed requests and pauses outside its view. The browser pauses screen animation when hidden.
 
 Keep visible focus, generous touch targets and reduced-motion behavior. References include [W3C target guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API). Check the first screen on actual touch devices before release.
 
@@ -22,7 +22,7 @@ For a hardware comparison, record a baseline with Maschwing off and a saved, rep
 
 ## In the draft
 
-The [device browser](device/README.md) finds files, auditions audio and collects a set across folders. Beat sketch turns a sample into a playable pattern with MIDI and WAV export. The optional mirror requests still images of both screens. The [hardware report](device/README.md#hardware-test) covers an earlier build. The remaining paths need independent hardware reports.
+The [device browser](device/README.md) finds files, auditions audio and collects a set across folders. Review shows the full selection before download and offers a choice of library paths or flat numbered files. The optional mirror requests still images of both screens. The [hardware report](device/README.md#hardware-test) covers an earlier build. The remaining paths need independent hardware reports.
 
 ## Next decisions in priority order
 
@@ -31,7 +31,6 @@ The [device browser](device/README.md) finds files, auditions audio and collects
 | Bring sounds to the card safely | A dedicated, explicitly enabled inbox for new WAVs. Show source, free space, destination, conflicts and progress. Verify the saved bytes before offering a receipt. | Test short writes, Wi-Fi loss, duplicate names, full disk, storage mode and card removal with synthetic data. Use a separate, narrowly scoped writer. Keep browsing read-only. |
 | Organize presets and projects | User tags, shortlist and a portable manifest. Preview a copy plan that includes known samples and flags unresolved references. Start with copies. | Demonstrate a restored project loading on a second unit. Unknown dependencies block moves. No automatic deletion or overwrites. |
 | Play from an iPad | Show the selected sound, parameter names, ranges, units and values. Build eight large touch controls with fine movement, reset and a snapshot for A/B comparison. Start with a simulated plug-in. | Check a real instrument read-only first. Require a separate opt-in for changes, check the selected target before every change, rate-limit updates, read back values and disarm on disconnect. |
-| Exchange longer patterns | Add a piano roll, bars, channel selection, note mapping and a preview of skipped events. Keep the original MIDI intact. | Test timing, velocity, swing and long notes in multiple DAWs. Any future hardware send should create a new pattern after preview and explicit confirmation. |
 | Add a plug-in | Show compatible versions, publisher, license, checksum, measured CPU and rollback steps. Start with an offline package inspector and manual installation guide. | Validate Linux x86-64 VST3 bundles on an isolated test host. Require independent hardware evidence. Keep executable installation outside the music browser. |
 
 The [NI Lab guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) describes parameter discovery and changes. The proposed touch controls use those values. A third-party plug-in's desktop graphical interface is outside this plan. See [Schwung](https://github.com/charlesvestal/schwung) for the community model that inspired this project.
@@ -43,6 +42,16 @@ The [NI Lab guide](https://docs.native-instruments.com/online-guides/maschine-pl
 **Deployment** should show a proposed change list, compatibility and required permissions before acting. Separate artwork and presets from executable packages. Use versioned staging and a restore point for each existing custom resource. Test rollback while preserving unrelated changes, including current screensavers. Keep executable delivery separate from the browser's read-only service.
 
 **Listen and sample** should start with browser playback of a direct radio stream or a musician's own source. Test format support, network interruptions, buffering and independent level control. Explore recording only with material the user can lawfully sample and permission from the source. Preview edits on local copies first. Treat a full instrument-hosted browser, video playback and access to a hardware sampling input as distinct feasibility experiments. No audio routing from a browser into Maschine has been demonstrated here.
+
+## When to revisit sequencing
+
+Park the standalone sequencer under Offline experiments. It earns a place on the instrument when the musician can send an idea into the intended project as a new native pattern and keep working on Maschine.
+
+The [NI tool list](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) documents `create_pattern`, `add_notes`, `get_notes` and `save_project`. Verify the installed tool schemas on an authorized test unit first. Do not patch binary project files or expose a generic MCP endpoint.
+
+1. Start from a disposable copy. Identify the project, group and exact destination pads. Show the musician the note-to-pad mapping, timing, velocity and pattern length. Recheck the target before acting.
+2. With explicit permission, create a separate pattern and read its notes back. Verify existing patterns, clips and scene assignments remain untouched. A timeout requires checking state before any retry.
+3. Save the test project on hardware and reopen it. Compare the notes again and play it on the instrument. Validate clips separately. Keep this outside normal library access.
 
 ## How to help
 

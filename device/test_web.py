@@ -36,6 +36,12 @@ class Tests(unittest.TestCase):
         b=json.loads(launch["bundle"]())
         self.assertEqual(set(b),set(srv["ASSETS"])|{"server.py"})
         self.assertNotIn("demoCard()",b["demo.js"])
+        for name in ("sketch.js","midi.js"):
+            self.assertNotIn(name,b)
+            self.assertNotIn(name,b["index.html"])
+        for marker in ("Beat sketch","Use in beat","demo-only"):
+            self.assertNotIn(marker,b["index.html"])
+        self.assertIn('id="transfers"',b["index.html"])
         self.assertNotIn("subprocess",b["server.py"])
         self.assertNotIn("systemctl",b["server.py"])
         compile(launch["BOOT"],"remote","exec")

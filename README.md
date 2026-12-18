@@ -4,9 +4,11 @@
 
 **A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
 
-## Try a beat in under a minute
+## Find a sound and take it with you
 
-Open [web/index.html](web/index.html) from a downloaded copy. Choose **Low Kick** and **Use in beat**, then press **Play**. Tap a pad and open **Shape a sound** to adjust pitch, decay, tone or level. Try a half-time variation, switch on **Soft hits** and tap in a few ghost notes. Save a MIDI pattern for your DAW or bounce the loop with its sounds as a WAV. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays. Everything in this demo runs in your browser.
+Open [web/index.html](web/index.html) from a downloaded copy. Search for **kick**. Preview the matches and star the ones you like. Check files from different folders, choose **Review** and download a ZIP that keeps the library folders and filenames. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays.
+
+The device browser focuses on library utilities. The standalone sequencer remains in the offline demo under **Offline experiments**. It cannot send a pattern to a Maschine project.
 
 [Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
 

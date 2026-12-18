@@ -23,9 +23,9 @@ Select **End session** to stop the web service for all browsers. Closing a tab l
 
 - Search across allowed folders. Use the type filters to find sounds, MIDI, projects or presets. The star, Recent list and current selection last for this tab. Folder favorites work too.
 - Select a WAV for a waveform. Use Space for playback, L for looping and the arrow keys to move through files. Audio plays through the browser. A phone may require a tap to start sound.
-- Check individual files in different folders and select **ZIP**. The browser builds a flat, numbered archive of up to 100 files and 128 MiB in total. A project has external dependencies. A selection ZIP is unsuitable as a restorable project backup.
-- Choose a lane and **Use in beat** on a short WAV (up to 4 seconds, 8 MiB, mono or stereo PCM). In **Beat sketch**, tap pads to audition, toggle steps or add soft hits. **Save WAV** includes the kit and wraps drum tails. **Save MIDI** exports a type 0 file on channel 10. Undo covers pattern and tempo edits. Sound replacements last until reload.
-- Select a MIDI file and **Load first bar**, or use **Import MIDI** from the computer. Type 0 and 1 files up to 1 MiB are supported. The editor takes the first four beats, reads notes 36, 38, 42 and 46 across tracks and channels, rounds to sixteenths and keeps the strongest overlapping hit. Other notes and later bars are skipped. Only an initial tempo from 40 to 240 BPM applies. Export your work before the session ends.
+- Check files across folders and choose **Review**. Remove unwanted files from the selection, check the total and choose **Download ZIP**. The archive keeps the browser's library folder names by default. These are display names and may differ from the card layout. If two names would collide or a name is unsafe for unpacking, turn off **Keep library folders and filenames** for a flat numbered archive.
+- The browser builds the archive locally, up to 100 files and 128 MiB combined. Only the selected files are included. A project may depend on external samples. A selection ZIP cannot substitute for a verified card backup.
+- Beat sketch is confined to the offline demo. The device bundle omits the sequencer and MIDI editor. This service cannot change a project.
 
 ## Optional dual-screen snapshots
 

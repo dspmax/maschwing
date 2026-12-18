@@ -5,7 +5,7 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
-<script defer src="player.js"></script><script defer src="mirror.js"></script><script defer src="midi.js"></script><script defer src="sketch.js"></script><script defer src="tiles.js"></script><script defer src="app.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <aside id="rail">
@@ -16,10 +16,10 @@
   <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
   <button id="recent" data-icon="clock">Recent</button>
   <small>Instrument</small>
-  <button id="jam" data-icon="midi">Beat sketch</button>
   <button id="live" data-icon="screens">Screen mirror</button>
   <button id="utilities" data-icon="preset">Utilities</button>
   <button id="community" data-icon="grid">Community</button>
+  <!--demo-only--><small>Offline experiments</small><button id="jam" data-icon="midi">Beat sketch</button><!--/demo-only-->
  </nav>
  <div class="roots"><small>Music folders</small><div id="roots"></div></div>
  <div class="storage"><div class="flex"><span data-icon="card"></span><b>SD card</b><span id="used"></span></div>
@@ -70,11 +70,12 @@
    <button id="mute" class="icon" data-icon="volume" title="Mute"></button>
    <input type="range" id="gain" aria-label="Volume" min="0" max="100" value="65">
   </div>
-  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
+<!--demo-only-->  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
+<!--/demo-only-->
   <audio id="audio" preload="metadata"></audio>
  </article>
  <div class="tools"><div class="filters" id="filters"></div>
-  <div class="spacer"></div><button id="batch" data-icon="download" hidden>Save ZIP</button>
+  <div class="spacer"></div><button id="batch" data-icon="download" hidden>Review</button>
   <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
   <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
  </div>
@@ -89,7 +90,7 @@
  <button id="more" hidden>Show more</button>
  <footer><span id="detail"></span><span id="hint">↑ ↓ Select &nbsp; · &nbsp; Space Play &nbsp; · &nbsp; F Favorite</span></footer>
 </section>
-<section id="studio" hidden>
+<!--demo-only--><section id="studio" hidden>
  <div class="headline"><h1>Beat sketch</h1><span>Browser only</span></div>
  <div class="groovebox">
   <div class="flex barline"><button id="run" class="primary" data-icon="play">Play</button>
@@ -111,7 +112,7 @@
  </div>
  <p>Tap a pad to hear it. Tap steps to change the groove. Use <b>Shape a sound</b> to tune the selected pad. Pick a short WAV in the library and choose <b>Use in beat</b> to replace a drum.</p>
  <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
-</section>
+</section><!--/demo-only-->
 <section id="displays" hidden>
  <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span></div>
  <div id="viewer">
@@ -157,6 +158,15 @@
 </section>
 <section id="closed" hidden><h1>Session closed</h1><p>Open a new private link from the launcher to reconnect.</p></section>
 </main></div>
+<dialog id="transfers" aria-labelledby="transferTitle">
+ <form method="dialog"><button class="icon" data-icon="close" title="Close selection"></button></form>
+ <h2 id="transferTitle">Download selection</h2>
+ <div id="totals" role="status"></div>
+ <div id="transferList"></div>
+ <label class="switch"><input type="checkbox" id="folders" checked> Keep library folders and filenames</label>
+ <p id="zipInfo"></p>
+ <div class="flex"><span class="spacer"></span><button id="exportZip" class="primary" data-icon="download">Download ZIP</button></div>
+</dialog>
 <dialog id="safety" aria-labelledby="safetyTitle"><form method="dialog">
  <button class="icon" data-icon="close" title="Close safety information"></button>
  <h2 id="safetyTitle">Before connecting</h2>

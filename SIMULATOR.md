@@ -31,3 +31,7 @@ NI distinguishes the example additions and the underlying Maschine files. Leave 
 ## Starter prompt for another coding session
 
 > Read AGENTS.md, README.md, CONTRIBUTING.md and SIMULATOR.md. Run the offline checks and summarize current coverage. Implement the smallest offline-only pad assignment and playback prototype under web/, using original visuals and generated samples. Include reducer tests and keyboard access. Do not connect to hardware, add a device endpoint, import vendor assets or publish anything. Report what ran, what is simulated and what still requires hardware.
+
+## Parked experiment
+
+Beat sketch is available only in the offline demo. Choose a short WAV, **Use in beat** and **Play** to hear a local groove. Shape a sound, try soft hits and export MIDI or WAV. No hardware pattern or clip is created. See the [native pattern milestone](ROADMAP.md#when-to-revisit-sequencing) before expanding this experiment.

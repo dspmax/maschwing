@@ -30,7 +30,7 @@ const filters=['All','Audio','Project','Preset','MIDI'];
 const nav={home:'All files',stars:'Favorites',recent:'Recent',live:'Screen mirror',community:'Community'};
 const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
 const tilePreview=tileStudio();
-const sketch=createSketch();
+const sketch=simulated?createSketch():null;
 const deck=createPlayer(readFile,remember,skip);
 const mirror=createMirror(simulated,call,()=>selected&&nameOf(selected));
 function remember(r){
@@ -60,10 +60,12 @@ function download(item){
 function updateSelected(){
  const canSave=transferable(selected);
  $('save').disabled=!canSave;
+ if(sketch){
  const midi=canSave&&kind(selected)==='MIDI';
  $('sendBar').hidden=!canSave||!(midi||/\.wav$/i.test(nameOf(selected)));
  $('lane').hidden=!!midi;
  $('toBar').replaceChildren(icon('midi'),midi?'Load first bar':'Use in beat');
+ }
  $('favorite').disabled=!selected;
  $('favorite').classList.toggle('marked',!!selected&&favorites.has(idOf(selected)));
  $('favorite').title=selected&&favorites.has(idOf(selected))?'Remove favorite (F)':'Add to favorites (F)';
@@ -102,7 +104,7 @@ function updateBatch(){
  $('all').checked=n>0&&n===items.length;$('all').indeterminate=n>0&&n<items.length;
  $('all').disabled=!items.length;
  $('batch').hidden=$('clear').hidden=!chosen.size;
- $('batch').replaceChildren(icon('download'),'ZIP ('+chosen.size+')');
+ $('batch').replaceChildren(icon('download'),'Review ('+chosen.size+')');
  $('detail').textContent=chosen.size?chosen.size+' selected · '+bytes([...chosen.values()].reduce((s,r)=>s+r.size,0)):
   (partial?'Partial results · ':'')+visible.length+' of '+rows.length+' items';
 }
@@ -162,7 +164,7 @@ function menu(open){document.body.classList.toggle('open',open)}
 function page(id){
  menu(false);screen=id;mirror.pause();tilePreview.pause();notice();
  if(id!=='library')deck.pause();
- if(id!=='studio')sketch.stop();
+ if(id!=='studio')sketch?.stop();
  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
  document.querySelectorAll('nav button,#roots button').forEach(b=>b.removeAttribute('aria-current'));
  const active=id==='utility'?'utilities':id==='studio'?'jam':id==='displays'?'live':id==='communityPage'?'community':state.page;
@@ -217,7 +219,8 @@ function browse(path=[],q='',page='home',history='push'){
  return navigate(next,history)
 }
 function shutdown(){
- ended=true;key='';deadline=null;mirror.clear();tilePreview.clear();sketch.clear();deck.reset();menu(false);
+ ended=true;key='';
+ $('transfers').close();$('transferList').replaceChildren();deadline=null;mirror.clear();tilePreview.clear();sketch?.clear();deck.reset();menu(false);
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!=='closed';
  for(const id of ['rows','roots','crumbs','format','track','space','used','session','detail','title','count','favCount'])$(id).replaceChildren();
  $('usage').hidden=true;$('query').value='';$('mode').textContent='Disconnected';$('end').hidden=true;
@@ -234,6 +237,7 @@ $('end').onclick=()=>{if(confirm('End this session for all connected browsers?')
 $('menu').onclick=()=>menu(true);$('dismiss').onclick=$('shade').onclick=()=>menu(false);
 for(const id of ['home','stars','recent'])$(id).onclick=()=>browse([],'',id);
 $('utilities').onclick=()=>{if(!busy)page('utility')};
+if(sketch){
 $('jam').onclick=()=>{if(!busy)page('studio')};
 $('return').onclick=()=>{page('library');window.scrollTo(0,0)};
 $('toBar').onclick=()=>task('Loading into the browser…',async()=>{
@@ -248,6 +252,7 @@ $('toBar').onclick=()=>task('Loading into the browser…',async()=>{
   if(!ended)page('studio')
  }
 });
+}
 $('live').onclick=()=>{if(!busy)page('displays')};$('community').onclick=()=>{if(!busy)page('communityPage')};
 $('risk').onclick=()=>$('safety').showModal();
 $('keys').onclick=()=>$('shortcuts').showModal();
@@ -264,8 +269,32 @@ $('all').onchange=()=>{
  drawRows()
 };
 $('clear').onclick=()=>{chosen.clear();drawRows()};
-$('batch').onclick=()=>task('Preparing ZIP…',async()=>{
- const blob=await zipFiles([...chosen.values()],readFile,(n,t)=>notice('Preparing ZIP · '+n+' of '+t));
+function reviewSelection(){
+ const items=[...chosen.values()],folders=$('folders').checked;
+ if(!items.length){$('transfers').close();return}
+ $('totals').textContent=items.length+' / 100 files · '+bytes(items.reduce((sum,r)=>sum+r.size,0))+' / 128 MiB';
+ let names;
+ try{
+  names=planZip(items,folders);$('exportZip').disabled=false;
+  $('zipInfo').textContent=(folders?'Paths start at the library folders shown here. ':'Files get numbered prefixes. ')+'Only checked files are included. Project samples must be selected separately.'
+ }catch(e){$('exportZip').disabled=true;$('zipInfo').textContent=e.message}
+ $('transferList').replaceChildren(...items.map((r,i)=>{
+  const row=elem('div','flex'),info=elem('div','copyPath');
+  info.append(elem('b','',nameOf(r)),elem('span','',r.path.slice(0,-1).join(' / ')));
+  if(!folders&&names)info.append(elem('span','', '→ '+names[i]));
+  const remove=btn('Remove '+r.path.join(' / '),()=>{
+   chosen.delete(idOf(r));drawRows();reviewSelection();
+   if(chosen.size)$('transferList').children[Math.min(i,chosen.size-1)]?.querySelector('button').focus()
+  },'close');
+  row.append(info,elem('span','bytes',bytes(r.size)),remove);return row
+ }))
+}
+$('folders').onchange=reviewSelection;
+$('batch').onclick=()=>{if(!busy&&chosen.size){reviewSelection();$('transfers').showModal()}};
+$('exportZip').onclick=()=>task('Preparing ZIP…',async()=>{
+ const items=[...chosen.values()],folders=$('folders').checked;
+ $('transfers').close();
+ const blob=await zipFiles(items,readFile,(n,t)=>notice('Preparing ZIP · '+n+' of '+t),folders);
  if(!ended){saveAs(blob,'Maschwing-selection.zip');notice('Selection sent to your browser. Project samples must be selected separately.')}
 });
 $('density').onclick=()=>$('density').setAttribute('aria-pressed',String($('table').classList.toggle('compact')));
@@ -275,7 +304,7 @@ for(const b of document.querySelectorAll('[data-by]'))b.onclick=()=>{
  state.by=b.dataset.by;paint()
 };
 document.addEventListener('keydown',e=>{
- if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('safety').open||$('shortcuts').open)return;
+ if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('transfers').open||$('safety').open||$('shortcuts').open)return;
  if(e.key==='Escape'){menu(false);if(screen!=='library')return;if(state.q)browse([]);else $('clear').click();return}
  if(e.target.closest('input,select,textarea'))return;
  if(e.key==='?'){$('keys').click();return}

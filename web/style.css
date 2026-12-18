@@ -155,3 +155,14 @@ p{color:var(--sub);line-height:1.6}dialog{min-width:min(370px,94vw);color:var(--
  .lane .step{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+#transfers{width:min(610px,94vw);max-height:90dvh;overflow:auto}
+#transfers h2{margin:4px 0}
+#transfers #exportZip{float:none}
+#transferList{margin:14px 0 18px;max-height:42dvh;overflow:auto;border-block:1px solid var(--line)}
+#transferList .flex{padding:8px 0}#transferList .flex+.flex{border-top:1px solid var(--line)}
+.copyPath{min-width:0;flex:1;overflow-wrap:anywhere}
+.copyPath span{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+#totals{font:13px Consolas,monospace;color:var(--cool)}
+#transferList .bytes{white-space:nowrap;color:var(--sub);font-size:12px}
+#transferList button{min-width:40px;min-height:40px}

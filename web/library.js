@@ -54,15 +54,40 @@ function sorted(rows,filter,by,order){
 const crcTable=Uint32Array.from({length:256},(_,i)=>{
  let c=i;for(let j=0;j<8;j++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c
 });
-async function zipFiles(items,read,progress){
+// Library paths are display aliases. Refuse unsafe or ambiguous names, including
+// shared folder names that differ only by case, before requesting any file.
+function archivePaths(items,folders){
+ if(!folders)return items.map((r,i)=>String(i+1).padStart(3,'0')+'-'+nameOf(r).replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e]/g,'_'));
+ const seen=new Map();
+ const fail=()=>{throw Error('A name is unsafe or ambiguous on unpacking. Uncheck Keep library folders for numbered files.')};
+ return items.map(r=>{
+  const parts=[];
+  for(const [n,part] of r.path.entries()){
+   if(!part||/^[. ]|[. ]$|[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(part)||
+    /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?: *\.|$)/i.test(part))fail();
+   parts.push(part);
+   const path=parts.join('/'),key=path.normalize('NFC').toUpperCase(),file=n===r.path.length-1;
+   if(seen.has(key)&&(file||seen.get(key)!==path))fail();
+   seen.set(key,file?null:path)
+  }
+  const name=parts.join('/');
+  if(!name||new TextEncoder().encode(name).length>65535)fail();
+  return name
+ })
+}
+function planZip(items,folders){
  if(!items.length||items.length>100||items.some(i=>!transferable(i))||items.reduce((n,r)=>n+r.size,0)>128*1024*1024)
   throw Error('Select up to 100 files totaling 128 MiB or less.');
+ return archivePaths(items,folders)
+}
+async function zipFiles(items,read,progress,folders=false){
+ const names=planZip(items,folders);
  let offset=0,centralSize=0;const body=[],central=[];
  for(const [i,item] of items.entries()){
   progress(i+1,items.length);
   const blob=await read(item);
   if(blob.size!==item.size)throw Error('File changed. Refresh and retry.');
-  const name=new TextEncoder().encode(String(i+1).padStart(3,'0')+'-'+nameOf(item).replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e]/g,'_'));
+  const name=new TextEncoder().encode(names[i]);
   let crc=-1;
   for(let start=0;start<blob.size;start+=524288){
    const part=new Uint8Array(await blob.slice(start,start+524288).arrayBuffer());

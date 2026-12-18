@@ -33,7 +33,7 @@ card=sd.stat().st_dev
 ip=os.environ["SSH_CONNECTION"].split()[2]
 require(any(ipaddress.ip_address(ip) in ipaddress.ip_network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")),"Use private IPv4 on a trusted LAN.")
 payload=json.loads(sys.stdin.buffer.readline(512000))
-expected={"server.py","index.html","app.js","demo.js","style.css","library.js","player.js","mirror.js","midi.js","sketch.js","tiles.js"}
+expected={"server.py","index.html","app.js","demo.js","style.css","library.js","player.js","mirror.js","tiles.js"}
 if mirror:expected.add("capture.py")
 require(set(payload)==expected,"Incomplete web bundle.")
 roots={}
@@ -84,10 +84,11 @@ with tempfile.TemporaryDirectory(prefix="maschwing-",dir="/run") as tmp:
 '''
 
 def bundle(mirror=False):
-    files={p:(BASE/"web"/p).read_text(encoding="utf8") for p in ("index.html","app.js","style.css","demo.js","library.js","player.js","mirror.js","midi.js","sketch.js","tiles.js")}
+    files={p:(BASE/"web"/p).read_text(encoding="utf8") for p in ("index.html","app.js","style.css","demo.js","library.js","player.js","mirror.js","tiles.js")}
     files["server.py"]=(BASE/"device"/"server.py").read_text(encoding="utf8")
     if mirror:files["capture.py"]=(BASE/"device"/"capture.py").read_text(encoding="utf8")
-    # Only the desktop demo bundles synthetic samples.
+    # Omit the standalone sequencing experiment from the instrument.
+    files["index.html"]=re.sub(r"<!--demo-only-->.*?<!--/demo-only-->","",files["index.html"],flags=re.S)
     files["demo.js"]=""
     return (json.dumps(files,ensure_ascii=True)+"\n").encode()
 

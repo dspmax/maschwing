@@ -15,7 +15,7 @@ MAX = 64 * 1024 * 1024
 TYPES = frozenset("wav aif aiff flac mp3 ogg mid midi mxprj mxgrp mxsnd mxfx mxinst mxpreset mxkit mxpat mxscene nksf nksfx mprj mgrp msnd".split())
 ASSETS = {"index.html":"text/html; charset=utf-8", "app.js":"text/javascript; charset=utf-8",
           "demo.js":"text/javascript; charset=utf-8", "library.js":"text/javascript; charset=utf-8",
-          "tiles.js":"text/javascript; charset=utf-8", "midi.js":"text/javascript; charset=utf-8", "sketch.js":"text/javascript; charset=utf-8",
+          "tiles.js":"text/javascript; charset=utf-8",
           "mirror.js":"text/javascript; charset=utf-8", "player.js":"text/javascript; charset=utf-8", "style.css":"text/css; charset=utf-8"}
 BLOCKED = {"maschine resources","custom","built-in","ni resources","vst","vst3","plugins","firmware","system","native instruments"}
 

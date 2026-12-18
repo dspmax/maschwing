@@ -41,6 +41,17 @@ const {shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove
  assert.equal(waveData(data.slice(0,65)),null);
  const file=new Blob([data]);file.name='New.wav';
  await sim('upload',[],'',file);await assert.rejects(sim('upload',[],'',file),/exists/);
+ const nested=await zipFiles(kicks,readItem,()=>{},true);
+ const decoded=spawnSync(process.platform==='win32'?'python':'python3',['-I','-B','-c',
+ "import io,zipfile,sys,json;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None;print(json.dumps(z.namelist()))"],
+ {input:Buffer.from(await nested.arrayBuffer())});
+ assert.equal(decoded.status,0,decoded.stderr?.toString());
+ assert.deepEqual(JSON.parse(decoded.stdout),Array.from(kicks,k=>k.path.join('/')));
+ for(const paths of [[['..','A.wav']],[['X','CON.wav']],[['A','B.wav'],['a','b.wav']],[['A','B.wav'],['A','B.wav','C.wav']],[['A/B.wav']]]){
+  let reads=0;
+  await assert.rejects(zipFiles(paths.map(path=>({path,size:5})),()=>{reads++},()=>{},true),/unsafe/);
+  assert.equal(reads,0)
+ }
  const out=await zipFiles([...kicks,kicks[0]],readItem,()=>{});
  const verify=spawnSync(process.platform==='win32'?'python':'python3',['-I','-B','-c',
  "import io,zipfile,sys;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None and len(set(z.namelist()))==4 and z.read(z.namelist()[0])==z.read(z.namelist()[3])"],

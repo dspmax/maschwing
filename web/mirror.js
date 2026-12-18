@@ -50,7 +50,8 @@ function createMirror(simulated,call,title){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  function configure(available){
   enabled=simulated||available===true;
-  $('watch').disabled=$('snap').disabled=$('rate').disabled=!enabled;
+  $('watch').disabled=!enabled||loading&&!running;
+  $('snap').disabled=!enabled||loading;$('rate').disabled=!enabled;
   $('mirrorInfo').textContent=simulated?'Simulated displays for layout testing. No instrument connected.':
    enabled?'Read-only snapshots. Auto refresh pauses when this tab is hidden. NI’s MCP server accepts unauthenticated network requests. Turn it off when finished.':
    'This session was launched without mirroring. End the session and start device/launch.py with --mirror on trusted Wi-Fi. Enable MCP on the instrument only while using the mirror.';

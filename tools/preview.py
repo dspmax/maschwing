@@ -25,7 +25,17 @@ class Synthetic:
     def __init__(self):
         self.files={("Samples","Drums","Test Kick.wav"):tone(60),("Samples","Bell.wav"):tone(440),
                     ("Projects","Fixture","Fixture.mxprj"):b"Mock file, not a loadable project",
-                    ("Projects","Fixture","Samples","Fixture.wav"):tone(220)}
+                    ("Projects","Fixture","Samples","Fixture.wav"):tone(220),
+                    ("Projects","Archive","Fixture.mxprj"):b"Older synthetic project",
+                    ("Projects","Work","Night Drive.mxprj"):b"Synthetic only",
+                    ("User Content","Synth A","Low Orbit.nksf"):b"Example A",
+                    ("User Content","Synth B","Low Orbit.nksf"):b"Example B",
+                    ("User Content","Drums","Ghost Notes.mxgrp"):b"Example C",
+                    ("User Content","FX","Echo.nksfx"):b"Example D"}
+    def inventory(self):
+        for key,blob in self.files.items():
+            if key[-1].rsplit(".",1)[-1] in module["ORGANIZER"]:
+                yield dict(path=list(key),dir=False,size=len(blob),modified=1797609600)
     def listing(self,path,q):
         rows={}
         for key,blob in self.files.items():

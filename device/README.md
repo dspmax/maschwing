@@ -21,6 +21,14 @@ Select **End session** to stop the web service for all browsers. Closing a tab l
 
 ## A session at the instrument
 
+- To compare two versions on one card, open **Projects**, check exactly two project files in separate dedicated folders, then choose **Inspect two projects**. A and B follow the order you checked them. Confirm the paths and transfer estimate, then choose **Compare files**. Only matching paths with equal sizes need a byte comparison. A match covers the listed files only. External dependencies and plug-in availability remain unknown.
+
+- **Projects** and **Presets** share a scan of allowed folders. The browser requests one batch at a time and keeps the index in this tab. Each batch covers up to 1,024 steps or 128 results, yielding after roughly 50 ms of work where possible. Only one scan can run per instrument. Cancel it or wait 20 seconds after the last request before starting a new scan. A partial scan can mean skipped folders or the limits of 80,000 scan steps, 20,000 results or 8 MiB of row data. Use folder browsing to investigate missing entries.
+- Type words from the filename or parent folders. Preset categories come from extensions. Internal plug-in tags and sample dependencies are not inspected. Choose **Open folder** and then **Back** to return to the filtered list. Choose **Rescan** after changing files on the instrument.
+- Check projects and presets across folders, name the selection under **Collections** and save the private JSON list. Reopen it against the intended card. A match uses path, size and modification time alone. Same-sized edits with unchanged timestamps and matching paths on other cards can look identical. **Check matched files** adds available files from both views to the existing selection. Review before downloading. A collection contains no audio, presets or projects. No imported path is sent to the instrument.
+- In a mirror-enabled session, choose **Show screens** in the library, then **Capture once** or **Start mirror**. A wide screen puts the displays beside the list. Narrow screens put them above it. Hiding the viewer pauses capture.
+
+
 - Search across allowed folders. Use the type filters to find sounds, MIDI, projects or presets. The star, Recent list and current selection last for this tab. Folder favorites work too.
 - Select a WAV for a waveform. Use Space for playback, L for looping and the arrow keys to move through files. Audio plays through the browser. A phone may require a tap to start sound.
 - Check files across folders and choose **Review**. Remove unwanted files from the selection, check the total and choose **Download ZIP**. The archive keeps the browser's library folder names by default. These are display names and may differ from the card layout. If two names would collide or a name is unsafe for unpacking, turn off **Keep library folders and filenames** for a flat numbered archive.
@@ -47,7 +55,7 @@ End any previous session first. On a trusted isolated network, enable MCP Server
 
 On December 18, 2026, a tester reported that the service started on one physical Maschine+, the browser displayed music folders and one file downloaded successfully. The report did not include a checksum comparison. Tested build [daaa312](https://github.com/dspmax/maschwing/commit/daaa312f3584353d1add6c0117c23b8972c14126).
 
-The new player, batch export, beat editor and dual-screen path still need tests on a real unit. To extend coverage, try searching for a known WAV in a nested folder and previewing it from the results. After selecting **End session**, check that the original private link no longer opens the library. Report the browser and firmware version without sharing the link, network addresses or file names.
+The remote index, collections, version comparison and dual-screen viewer still need tests on a real unit. To extend coverage, try searching for a known WAV in a nested folder and previewing it from the results. After selecting **End session**, check that the original private link no longer opens the library. Report the browser and firmware version without sharing the link, network addresses or file names.
 
 ## Limits
 

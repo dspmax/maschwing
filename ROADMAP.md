@@ -6,7 +6,7 @@ Maschine is the place to play and compose. Maschwing should make the jobs around
 
 Keep hands on Maschine for playing and recording. Let the companion handle finding, comparing, preparing and exporting. Keep controls with the sound they affect. Show the current instrument, selected sound and destination before a change. A phone should put the most useful touch targets in reach. A tablet should keep the relevant display and controls together. A computer should support keyboard navigation and batch work. Test a complete musical task before adding another tab.
 
-Prioritize touch interfaces for existing sounds and plug-ins. The offline sound-shaping prototype is a reference for control size and feedback.
+The next milestone is a verified remote session. Find an old project across folders, inspect its folder, locate two identically named user presets, save a private collection and reopen it after a change. Keep both displays available throughout library navigation. Measure scan time and playback impact on a designated test unit. Check stale results after reconnection. Defer Move integration, sampling, sequencing and new creative tools until these tasks work reliably on hardware.
 
 ## What shaped this order
 
@@ -14,7 +14,7 @@ Musicians describe [sorting sample packs](https://community.native-instruments.c
 
 ## Resource budget
 
-Use the instrument for the music. The browser draws the UI and waveforms, decodes previews, processes photos and builds ZIPs. No cloud assets, external fonts, background indexer or periodic device status polling. Search runs on submit. A selection change cancels the previous preview request. The optional mirror starts on demand, defaults to five seconds between completed requests and pauses outside its view. The browser pauses screen animation when hidden.
+Use the instrument for the music. The browser draws the UI and waveforms, decodes previews, processes photos and builds ZIPs. No cloud assets, external fonts, background indexer or periodic device status polling. All files searches on submit. Projects and Presets filter a shared in-tab scan as you type. A selection change cancels the previous preview request. The optional mirror starts on demand, defaults to five seconds between completed requests and pauses outside its view. The browser pauses screen animation when hidden.
 
 Keep visible focus, generous touch targets and reduced-motion behavior. References include [W3C target guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API). Check the first screen on actual touch devices before release.
 

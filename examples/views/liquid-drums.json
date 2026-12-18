@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "liquid-drums",
+  "name": "Liquid drums",
+  "kinds": [
+    "Audio"
+  ],
+  "extensions": [
+    "wav"
+  ],
+  "contains": [
+    "kick",
+    "snare",
+    "break"
+  ],
+  "maxBytes": 8388608
+}

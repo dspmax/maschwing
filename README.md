@@ -1,12 +1,55 @@
 # Maschwing
 
-**A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
+Browse Maschine+ over Wi-Fi, audition sounds and take a set of files back to your computer. **Experimental build.** The device service is read-only. Uploads, installs and automatic sync are future work.
+
+**[Download the source ZIP](https://github.com/dspmax/maschwing/archive/refs/heads/main.zip)** · [Make a library view](EXTENDING.md) · [Device setup](device/README.md) · [Roadmap](ROADMAP.md)
+
+> **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](SAFETY.md) before connecting.
+
+## First five minutes
+
+1. Extract the ZIP. Open **web/index.html** directly on a computer. The demo generates its own sounds. You can leave your Maschine+ off.
+2. Click **Views → Drum hits**. Preview a kick, pick a snare, check both and choose **Review**. Download a ZIP with the original library folder names.
+3. To try a community-style filter, import [liquid-drums.json](examples/views/liquid-drums.json) under **Views**. These JSON definitions filter existing results in your browser. [See the format and examples](EXTENDING.md).
+4. For a real instrument, read the [device guide](device/README.md) first. Only startup, browsing and a single file download were confirmed on the earlier hardware build. The new features still need independent testing.
+
+## Local development
+
+Run from the extracted folder with Python 3.11+ and Node.js 20+. Use `python3` where applicable. The demo itself needs only a browser.
+
+```sh
+python -I -B tools/dev.py check
+python -I -B tools/dev.py build
+python -I -B tools/dev.py preview
+```
+
+Build writes **build/Maschwing-Demo.html** and **build/Maschwing-Source.zip**. Preview serves test data on this computer with the device HTTP handler. Use **End session** when finished.
+
+**Licensing is pending.** We're collecting workflow ideas and test reports. Please hold code submissions and redistribution for now. [How to help](CONTRIBUTING.md).
+
+## Find a sound and take it with you
+
+Open [web/index.html](web/index.html) from a downloaded copy. Search for **kick**. Preview the matches and star the ones you like. Check files from different folders, choose **Review** and download a ZIP that keeps the library folders and filenames. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays.
+
+**Project handoff** compares two saved folders or one device project folder and a computer copy. It reports identical, different and one-sided files and packages a selected version with its folder structure. Follow the [handoff guide](device/README.md#project-handoff-over-wi-fi) before relying on a copy. The instrument remains read-only.
+
+The device browser focuses on library utilities. The standalone sequencer remains in the offline demo under **Offline experiments**. It cannot send a pattern to a Maschine project.
+
+[Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
+
+## Which version should I use?
+
+- **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
+- **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. Add `--mirror` to opt in to dual-screen snapshots via NI MCP. Leave MCP off for ordinary browsing.
+- **Windows users** can continue using the original SSH bridge below for verified downloads and experimental MCP Live View.
+
+## Why Maschwing
 
 I wanted to grab a sample from my Maschine+ without pulling the SD card or going into USB Storage mode. After a few card repairs, even copying a single WAV felt like a gamble. That's where Maschwing started.
 
 The bigger idea is one place to work with your music, see what's on both displays and find extensions that other musicians have actually tried. If three people want a better sample browser, let's give them a shared one to improve.
 
-**Experimental Windows prototype.** The original browser has browsed a physical Maschine+ card. This build needs testing on hardware. Keep a backup of your music.
+**Hardware testing has started.** A tester confirmed browsing and a file download on a physical Maschine+ using both the Windows bridge and the separate [device-hosted browser](device/README.md#hardware-test). Keep a backup of your music.
 
 | Area | In this prototype | Next |
 | --- | --- | --- |
@@ -14,7 +57,7 @@ The bigger idea is one place to work with your music, see what's on both display
 | Live View | Capture both screens via MCP, refresh on demand or every two seconds, optionally control playback | [Measure lag and audio impact](https://github.com/dspmax/maschwing/issues/2) |
 | Community | [Catalog format and review process](catalog/README.md) for VST plug-ins, Lua scripts and tools | [Propose a first listing](https://github.com/dspmax/maschwing/issues/3) |
 
-There is no upload, delete or extension installer in this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
+Hardware uploads, deleting files and installing extensions are outside this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
 
 ## Try it on Windows
 
@@ -38,7 +81,6 @@ The browser listens on the PC's loopback interface. One short-lived Python proce
 
 Musicians can [report a hardware test](https://github.com/dspmax/maschwing/issues/new?template=hardware.md). Developers can [pick an open issue](https://github.com/dspmax/maschwing/issues) or [propose an extension](https://github.com/dspmax/maschwing/issues/new?template=extension.md). Start with [how we review changes](CONTRIBUTING.md). Share the exact release and firmware you tested, including what broke.
 
-**License pending.** Please use issues for ideas and test reports while we settle the license for code contributions.
 
 ## Inspiration
 

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101114">
+<title>Maschwing · Library</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script><script defer src="library.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="views.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<aside id="rail">
+ <div class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M2 20V10M8 26V4m6 16V10m6 16V4m6 16V10" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>Maschwing<button class="icon mobile" id="dismiss" data-icon="close" title="Close navigation"></button></div>
+ <nav aria-label="Library">
+  <small>Library</small>
+  <button id="home" data-icon="files" aria-current="page">All files</button>
+  <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
+  <button id="recent" data-icon="clock">Recent</button>
+  <button id="projects" data-icon="grid">Project handoff</button>
+  <small>Instrument</small>
+  <button id="live" data-icon="screens">Screen mirror</button>
+  <button id="utilities" data-icon="preset">Utilities</button>
+  <button id="community" data-icon="grid">Community</button>
+  <!--demo-only--><small>Offline experiments</small><button id="jam" data-icon="midi">Beat sketch</button><!--/demo-only-->
+ </nav>
+ <div class="roots"><small>Music folders</small><div id="roots"></div></div>
+ <div class="storage"><div class="flex"><span data-icon="card"></span><b>SD card</b><span id="used"></span></div>
+  <progress id="usage" value="0" max="100" hidden></progress><div id="space"></div>
+ </div>
+</aside>
+<button id="shade" tabindex="-1" aria-label="Close navigation"></button>
+<div class="stage">
+<header>
+ <button id="menu" class="icon mobile" data-icon="menu" title="Navigation"></button>
+ <div class="connection"><i></i><strong id="device">Maschine+</strong><span id="mode">Connecting</span></div>
+ <div class="spacer"></div>
+ <button id="risk" aria-label="Experimental build. Read safety information">Safety</button>
+ <span id="session"></span><button id="keys" class="icon" title="Keyboard shortcuts (?)" data-icon="keyboard"></button>
+ <button id="end" class="icon" data-icon="power" title="End session" hidden></button>
+</header>
+<main>
+<div id="message" role="status" hidden></div>
+<section id="library">
+ <div class="pathrow">
+  <div class="flex navbuttons">
+   <button id="back" class="icon" data-icon="left" title="Back" disabled></button><button id="forward" class="icon" data-icon="right" title="Forward" disabled></button>
+   <button id="refresh" class="icon" data-icon="refresh" title="Refresh"></button>
+  </div>
+  <div id="crumbs"></div>
+  <form id="search"><button class="icon" data-icon="search" title="Search all music folders"></button><input id="query" type="search" placeholder="Search all folders" aria-label="Search all music folders" maxlength="80"><kbd>/</kbd></form>
+ </div>
+ <div class="headline"><h1 id="title">All files</h1><span id="count"></span><div class="spacer"></div>
+ <button id="openViews" data-icon="preset" aria-haspopup="dialog">Views</button>
+ <button id="add" hidden data-icon="plus">Import WAV</button><input type="file" accept=".wav" multiple hidden id="file"></div>
+ <article id="deck">
+  <div class="summary flex">
+   <button id="play" class="play" data-icon="play" title="Play / pause (Space)" disabled></button>
+   <div class="filename"><strong id="track">Select a sound</strong><div id="format">Choose a file to preview or download it.</div></div>
+   <div class="spacer"></div>
+   <button id="favorite" class="icon" title="Add to favorites (F)" data-icon="star" disabled></button>
+   <button id="save" data-icon="download" disabled>Download</button>
+  </div>
+  <div id="wavearea" hidden>
+   <canvas id="wave" height="110" aria-hidden="true"></canvas>
+   <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+  </div>
+  <div id="transport" class="flex" hidden>
+   <button class="icon" id="prevTrack" data-icon="prev" title="Previous sound"></button>
+   <button class="icon" id="nextTrack" data-icon="next" title="Next sound"></button>
+   <button class="icon" id="loop" data-icon="loop" aria-pressed="false" title="Loop (L)"></button>
+   <span id="time"></span><div class="spacer"></div>
+   <label class="switch"><input type="checkbox" id="audition">Auto preview</label>
+   <button id="mute" class="icon" data-icon="volume" title="Mute"></button>
+   <input type="range" id="gain" aria-label="Volume" min="0" max="100" value="65">
+  </div>
+<!--demo-only-->  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
+<!--/demo-only-->
+  <button id="inspectProject" data-icon="grid" hidden>Inspect project folder</button>
+  <audio id="audio" preload="metadata"></audio>
+ </article>
+ <div class="tools"><div class="filters" id="filters"></div>
+  <div class="spacer"></div><button id="batch" data-icon="download" hidden>Review</button>
+  <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
+  <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
+ </div>
+ <div id="activeView" class="flex" hidden><span id="viewLabel"></span><span class="spacer"></span><button class="icon" id="clearView" data-icon="close" title="Clear library view"></button></div>
+ <div id="table">
+  <div class="row heading">
+   <input type="checkbox" id="all" title="Select all matching files" aria-label="Select all matching files">
+   <button data-by="name">Name</button><button data-by="kind">Type</button><button data-by="modified">Modified</button><button data-by="size">Size</button><span></span>
+  </div>
+  <div id="rows"></div>
+ </div>
+ <div id="empty" hidden></div>
+ <button id="more" hidden>Show more</button>
+ <footer><span id="detail"></span><span id="hint">↑ ↓ Select &nbsp; · &nbsp; Space Play &nbsp; · &nbsp; F Favorite</span></footer>
+</section>
+<!--demo-only--><section id="studio" hidden>
+ <div class="headline"><h1>Beat sketch</h1><span>Browser only</span></div>
+ <div class="groovebox">
+  <div class="flex barline"><button id="run" class="primary" data-icon="play">Play</button>
+   <label class="flex"><input id="tempo" type="number" min="40" max="240" value="172" aria-label="Tempo"> BPM</label>
+   <div class="spacer"></div><button id="revert" disabled>Undo</button><button data-groove="clear">Clear</button>
+  </div>
+  <div class="flex barline"><button data-groove="liquid">Two-step</button><button data-groove="house">House</button><button data-groove="half">Half-time</button>
+   <div class="spacer"></div><label class="switch"><input id="soft" type="checkbox">Soft hits</label></div>
+  <details id="shape"><summary>Shape a sound <span id="shapeName">Kick</span></summary>
+   <div class="flex barline"><select id="shapeLane" aria-label="Shape drum lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select>
+   <button id="listen">Audition</button><div class="spacer"></div><button id="dry" aria-pressed="false">Bypass</button><button id="shapeReset">Reset lane</button></div>
+   <div id="knobs"></div>
+  </details>
+  <div id="sequencer"></div>
+  <div class="flex barline"><button id="return" data-icon="files">Pick sounds</button><div class="spacer"></div>
+   <button id="midiLoad">Import MIDI</button><input type="file" hidden id="localMidi" accept=".mid,.midi">
+   <button id="bounce" data-icon="audio">Save WAV</button>
+   <button id="midiSave" data-icon="download">Save MIDI</button></div>
+ </div>
+ <p>Tap a pad to hear it. Tap steps to change the groove. Use <b>Shape a sound</b> to tune the selected pad. Pick a short WAV in the library and choose <b>Use in beat</b> to replace a drum.</p>
+ <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
+</section><!--/demo-only-->
+<section id="displays" hidden>
+ <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span></div>
+ <div id="viewer">
+  <div id="glass"><canvas id="panel" width="960" height="272" aria-label="Left and right displays"></canvas><div id="waiting">Waiting for a frame</div></div>
+  <div class="flex controls">
+   <button id="watch" class="primary" data-icon="play">Start mirror</button>
+   <select id="rate" aria-label="Refresh interval"><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000" selected>5 seconds</option></select>
+   <button class="icon" id="snap" data-icon="refresh" title="Capture once"></button>
+   <div class="spacer"></div>
+   <button class="icon" id="png" data-icon="download" title="Save PNG" disabled></button>
+   <button class="icon" id="full" data-icon="expand" title="Full screen"></button>
+  </div>
+  <div id="stats" role="status"></div>
+ </div>
+ <p id="mirrorInfo"></p>
+</section>
+<section id="handoff" hidden>
+ <div class="headline"><h1>Project handoff</h1></div>
+ <p>Start with <b>Save Project with Samples</b> in Maschine. Choose one dedicated folder per version. You can package either copy or check what changed between them.</p>
+ <div id="pair">
+  <article>
+   <div class="flex"><span class="sideLetter">A</span><b>Project folder</b><span class="spacer"></span>
+    <button class="icon" data-icon="close" id="dropA" title="Clear folder A" disabled></button></div>
+   <div id="setA" class="projectFiles"></div>
+   <div class="flex barline"><button id="pickA" data-icon="files">Choose folder</button>
+    <input type="file" id="folderA" webkitdirectory multiple hidden>
+    <button id="packA" data-icon="download" disabled>ZIP A</button></div>
+  </article>
+  <article>
+   <div class="flex"><span class="sideLetter">B</span><b>Compare with</b><span class="spacer"></span>
+    <button class="icon" data-icon="close" id="dropB" title="Clear folder B" disabled></button></div>
+   <div id="setB" class="projectFiles"></div>
+   <div class="flex barline"><button id="pickB" data-icon="files">Choose folder</button>
+    <input type="file" id="folderB" webkitdirectory multiple hidden>
+    <button id="packB" data-icon="download" disabled>ZIP B</button></div>
+  </article>
+ </div>
+ <p>Computer files are read locally in this tab. Pick only a dedicated project folder. Only supported music files are included. Up to 100 files, 64 MiB each and 128 MiB per folder. No project edits or uploads.</p>
+ <div class="flex barline"><button class="primary" id="compareSets" disabled>Compare files</button><strong id="diffSummary" role="status"></strong></div>
+ <div id="diffRows"></div>
+ <p>Comparison uses exact relative paths and file contents. A matching folder can still have missing external samples or incompatible plug-ins. Extract a ZIP into a new folder and open the copy in Maschine to check it.</p>
+</section>
+<section id="utility" hidden>
+ <div class="headline"><h1>Tile Drift</h1><span>Screen saver preview</span></div>
+ <article class="tiler">
+  <canvas id="tiles" width="960" height="272" aria-label="Two sliding photo puzzles"></canvas>
+  <div class="flex barline">
+   <button id="tilePlay" class="primary" data-icon="play">Play</button>
+   <button id="reshuffle" data-icon="refresh">Shuffle</button>
+   <select id="pace" aria-label="Slide speed"><option value="1300">Slow</option><option value="620" selected>Glide</option><option value="280">Quick</option></select>
+   <div class="spacer"></div><button class="icon" id="tileFull" data-icon="expand" title="Full screen"></button>
+  </div>
+  <div class="flex barline">
+   <button id="photoButton" data-icon="plus">Choose photo</button><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <button id="landscape">Restore landscape</button>
+   <div class="spacer"></div><button id="tileSave" data-icon="download">Save assets</button>
+  </div>
+ </article>
+ <p>Each display shuffles 15 tiles, then solves itself. Pick a wide photo for the two screens. The center crop stays in your browser.</p>
+ <p>Save assets exports two 480 × 272 PNGs and the moves as JSON. This preview leaves the screensaver on your instrument alone.</p>
+</section>
+<section id="communityPage" hidden>
+ <div class="headline"><h1>Community</h1></div>
+ <div class="cards">
+  <article><span data-icon="grid"></span><h2>Plug-ins &amp; scripts</h2><p>Propose an instrument, effect or script. Include compatibility, known issues and removal steps.</p><a href="https://github.com/dspmax/maschwing/issues/3" target="_blank" rel="noreferrer">Catalog proposals ↗</a></article>
+  <article><span data-icon="screens"></span><h2>Test the mirror</h2><p>Share the firmware, browser, approximate delay and any audio interruptions. Leave out private links and screenshots.</p><a href="https://github.com/dspmax/maschwing/issues/2" target="_blank" rel="noreferrer">Report a test ↗</a></article>
+  <article><span data-icon="files"></span><h2>Contribute</h2><p>Try the synthetic library, suggest a workflow or help with transfer tests. No hardware needed for the demo.</p><a href="https://github.com/dspmax/maschwing" target="_blank" rel="noreferrer">Open GitHub ↗</a></article>
+ </div>
+</section>
+<section id="closed" hidden><h1>Session closed</h1><p>Open a new private link from the launcher to reconnect.</p></section>
+</main></div>
+<dialog id="viewsDialog" aria-labelledby="viewsTitle">
+ <form method="dialog"><button class="icon" data-icon="close" title="Close views"></button></form>
+ <h2 id="viewsTitle">Library views</h2>
+ <p>Choose a filter for this tab. Counts use the current list. Folders stay visible as you browse.</p>
+ <div class="flex"><button id="loadView" data-icon="plus">Import view</button><input type="file" id="viewFile" accept=".json,application/json" hidden><span>JSON · 8 KiB max</span></div>
+ <p id="viewError" role="status"></p>
+ <div id="viewChoices"></div>
+ <p>Save a view to share its filter settings. No library files or search history are exported.</p>
+</dialog>
+<dialog id="transfers" aria-labelledby="transferTitle">
+ <form method="dialog"><button class="icon" data-icon="close" title="Close selection"></button></form>
+ <h2 id="transferTitle">Download selection</h2>
+ <div id="totals" role="status"></div>
+ <div id="transferList"></div>
+ <label class="switch"><input type="checkbox" id="folders" checked> Keep library folders and filenames</label>
+ <p id="zipInfo"></p>
+ <div class="flex"><span class="spacer"></span><button id="exportZip" class="primary" data-icon="download">Download ZIP</button></div>
+</dialog>
+<dialog id="safety" aria-labelledby="safetyTitle"><form method="dialog">
+ <button class="icon" data-icon="close" title="Close safety information"></button>
+ <h2 id="safetyTitle">Before connecting</h2>
+ <p>Maschwing is an independent experiment. Native Instruments and inMusic do not sponsor or support this project. All marks belong to their owners.</p>
+ <p>Use at your own risk. Save your work and verify a backup. Keep the SD card in place and USB Storage off during use. A project file alone can leave samples behind.</p>
+ <p>Device sessions use unencrypted HTTP. Keep links private. Use trusted, isolated Wi-Fi. Anyone on the network can control Maschine+ while NI MCP is enabled. Switch it off after mirroring.</p>
+ <p>Provided as is. To the extent permitted by law, the authors and contributors disclaim warranties and liability for damage or loss, including lost data. Mandatory rights remain in effect. Read SAFETY.md in the project for details.</p>
+ </form></dialog>
+<dialog id="shortcuts"><form method="dialog"><button class="icon" data-icon="close" title="Close"></button><h2>Keyboard shortcuts</h2>
+<p><kbd>/</kbd> Search all folders</p><p><kbd>↑</kbd> <kbd>↓</kbd> Select a row</p><p><kbd>Enter</kbd> Open folder or preview</p><p><kbd>Space</kbd> Play or pause</p><p><kbd>L</kbd> Loop</p><p><kbd>F</kbd> Toggle favorite</p><p><kbd>Backspace</kbd> Up a folder</p><p><kbd>Esc</kbd> Clear selection or search</p></form></dialog>
+</body></html>

@@ -1,5 +1,9 @@
 # Working on Maschwing
 
+**License pending.** Please send ideas, reproduction steps and test results through issues. Hold external code submissions until licensing is settled. Never post real music, session URLs or credentials.
+
+For a local experiment, read [Extending Maschwing](EXTENDING.md). Try the sample library filter and the synthetic device fixture. If a filter would help your workflow, describe the match you want and give two invented filenames it should include and exclude.
+
 ## Where does my idea go?
 
 - **Musicians and testers** can start with a [hardware report](https://github.com/dspmax/maschwing/issues/new?template=hardware.md). A two-minute test with a short original WAV is useful. No coding required.
@@ -13,10 +17,8 @@ Keep each pull request focused on one user-visible change. Link the issue, expla
 Run from the repository root with Python 3.11+ and Node.js 20+.
 
 ```sh
-python -I -B maschwing.py --self-test
-python -I -B tools/check_catalog.py
-node --check tools/check_ui.cjs
-node tools/check_ui.cjs
+python -I -B tools/dev.py check
+python -I -B tools/dev.py build
 ```
 
 Tests run without hardware. Mark hardware results separately. On a spare card, record the build, NativeOS version, browser, steps, expected and actual results. For file operations, compare the source and copy, exercise duplicate names and simulate interruption offline. For Live View, try switching pages, hiding the browser tab and turning MCP off. Report any glitches or stuck controls.

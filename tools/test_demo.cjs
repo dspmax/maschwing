@@ -1,4 +1,5 @@
 'use strict';
+require('./test_views.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
 const read=f=>fs.readFileSync(__dirname+'/../web/'+f,'utf8');

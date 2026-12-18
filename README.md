@@ -1,8 +1,31 @@
 # Maschwing
 
+Browse Maschine+ over Wi-Fi, audition sounds and take a set of files back to your computer. **Experimental build.** The device service is read-only. Uploads, installs and automatic sync are future work.
+
+**[Download the source ZIP](https://github.com/dspmax/maschwing/archive/refs/heads/main.zip)** · [Make a library view](EXTENDING.md) · [Device setup](device/README.md) · [Roadmap](ROADMAP.md)
+
 > **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](SAFETY.md) before connecting.
 
-**A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
+## First five minutes
+
+1. Extract the ZIP. Open **web/index.html** directly on a computer. The demo generates its own sounds. You can leave your Maschine+ off.
+2. Click **Views → Drum hits**. Preview a kick, pick a snare, check both and choose **Review**. Download a ZIP with the original library folder names.
+3. To try a community-style filter, import [liquid-drums.json](examples/views/liquid-drums.json) under **Views**. These JSON definitions filter existing results in your browser. [See the format and examples](EXTENDING.md).
+4. For a real instrument, read the [device guide](device/README.md) first. Only startup, browsing and a single file download were confirmed on the earlier hardware build. The new features still need independent testing.
+
+## Local development
+
+Run from the extracted folder with Python 3.11+ and Node.js 20+. Use `python3` where applicable. The demo itself needs only a browser.
+
+```sh
+python -I -B tools/dev.py check
+python -I -B tools/dev.py build
+python -I -B tools/dev.py preview
+```
+
+Build writes **build/Maschwing-Demo.html** and **build/Maschwing-Source.zip**. Preview serves test data on this computer with the device HTTP handler. Use **End session** when finished.
+
+**Licensing is pending.** We're collecting workflow ideas and test reports. Please hold code submissions and redistribution for now. [How to help](CONTRIBUTING.md).
 
 ## Find a sound and take it with you
 
@@ -14,7 +37,7 @@ The device browser focuses on library utilities. The standalone sequencer remain
 
 [Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
 
-## Start here
+## Which version should I use?
 
 - **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
 - **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. Add `--mirror` to opt in to dual-screen snapshots via NI MCP. Leave MCP off for ordinary browsing.
@@ -58,7 +81,6 @@ The browser listens on the PC's loopback interface. One short-lived Python proce
 
 Musicians can [report a hardware test](https://github.com/dspmax/maschwing/issues/new?template=hardware.md). Developers can [pick an open issue](https://github.com/dspmax/maschwing/issues) or [propose an extension](https://github.com/dspmax/maschwing/issues/new?template=extension.md). Start with [how we review changes](CONTRIBUTING.md). Share the exact release and firmware you tested, including what broke.
 
-**License pending.** Please use issues for ideas and test reports while we settle the license for code contributions.
 
 ## Inspiration
 

@@ -184,3 +184,16 @@ p{color:var(--sub);line-height:1.6}dialog{min-width:min(370px,94vw);color:var(--
 .diffLine{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .diffLine span{flex:1;overflow-wrap:anywhere}
 @media(max-width:1000px){#pair{grid-template-columns:1fr}#pair article{padding:14px}}
+
+#viewsDialog{width:min(570px,95vw);max-height:88dvh;overflow:auto}
+#viewsDialog h2{margin:4px 0 12px}
+#viewsDialog .flex>span,.viewLabel span{font-size:12px;color:var(--sub)}
+.viewEntry{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.viewEntry button.icon{min-height:42px;min-width:38px}
+.viewPick{min-width:0;text-align:left;background:transparent;flex:1;justify-content:space-between;white-space:normal;border:0;padding:12px 6px}
+.viewLabel{min-width:0;overflow-wrap:anywhere}
+.viewLabel span{display:block;font-weight:400;margin-top:4px}
+.viewHits{color:var(--cool);font:14px Consolas,monospace}
+#viewError,#activeView{color:var(--accent)}
+#activeView{overflow-wrap:anywhere;padding:2px 10px 2px 14px;background:#28221f;border-left:3px solid var(--accent);margin:10px 0}
+@media(max-width:680px){#library .headline{flex-wrap:wrap}#openViews,#add{padding:8px 10px;min-height:40px}#title{max-width:100%}#viewsDialog{padding:14px}}

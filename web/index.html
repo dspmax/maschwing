@@ -5,7 +5,7 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
-<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="app.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="views.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <aside id="rail">
@@ -49,6 +49,7 @@
   <form id="search"><button class="icon" data-icon="search" title="Search all music folders"></button><input id="query" type="search" placeholder="Search all folders" aria-label="Search all music folders" maxlength="80"><kbd>/</kbd></form>
  </div>
  <div class="headline"><h1 id="title">All files</h1><span id="count"></span><div class="spacer"></div>
+ <button id="openViews" data-icon="preset" aria-haspopup="dialog">Views</button>
  <button id="add" hidden data-icon="plus">Import WAV</button><input type="file" accept=".wav" multiple hidden id="file"></div>
  <article id="deck">
   <div class="summary flex">
@@ -81,9 +82,10 @@
   <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
   <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
  </div>
+ <div id="activeView" class="flex" hidden><span id="viewLabel"></span><span class="spacer"></span><button class="icon" id="clearView" data-icon="close" title="Clear library view"></button></div>
  <div id="table">
   <div class="row heading">
-   <input type="checkbox" id="all" title="Select visible files" aria-label="Select visible files">
+   <input type="checkbox" id="all" title="Select all matching files" aria-label="Select all matching files">
    <button data-by="name">Name</button><button data-by="kind">Type</button><button data-by="modified">Modified</button><button data-by="size">Size</button><span></span>
   </div>
   <div id="rows"></div>
@@ -186,6 +188,15 @@
 </section>
 <section id="closed" hidden><h1>Session closed</h1><p>Open a new private link from the launcher to reconnect.</p></section>
 </main></div>
+<dialog id="viewsDialog" aria-labelledby="viewsTitle">
+ <form method="dialog"><button class="icon" data-icon="close" title="Close views"></button></form>
+ <h2 id="viewsTitle">Library views</h2>
+ <p>Choose a filter for this tab. Counts use the current list. Folders stay visible as you browse.</p>
+ <div class="flex"><button id="loadView" data-icon="plus">Import view</button><input type="file" id="viewFile" accept=".json,application/json" hidden><span>JSON · 8 KiB max</span></div>
+ <p id="viewError" role="status"></p>
+ <div id="viewChoices"></div>
+ <p>Save a view to share its filter settings. No library files or search history are exported.</p>
+</dialog>
 <dialog id="transfers" aria-labelledby="transferTitle">
  <form method="dialog"><button class="icon" data-icon="close" title="Close selection"></button></form>
  <h2 id="transferTitle">Download selection</h2>

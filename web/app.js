@@ -29,6 +29,7 @@ const favorites=new Map(),recent=new Map(),chosen=new Map();
 const filters=['All','Audio','Project','Preset','MIDI'];
 const nav={home:'All files',stars:'Favorites',recent:'Recent',live:'Screen mirror',community:'Community'};
 const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
+const views=MaschwingViews.install(()=>rows.filter(r=>state.filter==='All'||kind(r)===state.filter),()=>{if(!ended)paint()});
 const projectView=handoff();
 const tilePreview=tileStudio();
 const sketch=simulated?createSketch():null;
@@ -134,7 +135,7 @@ function drawRows(){
  }
  area.replaceChildren(frag);$('more').hidden=visible.length<=limit;
  $('empty').hidden=!!visible.length;
- $('empty').textContent=state.filter!=='All'||state.q?'No matches. Try another file type or name.':
+ $('empty').textContent=!$('activeView').hidden?'No files match. Clear the view or try another folder.':state.filter!=='All'||state.q?'No matches. Try another file type or name.':
   state.page==='stars'?'Star files and folders to find them here during this session.':
   state.page==='recent'?'Sounds you play and files you download will appear here.':'No supported files in this folder.';
  updateBatch()
@@ -148,6 +149,7 @@ function paint(){
  const previous=selected;
  visible=sorted(rows,state.filter,state.by,state.order);
  if(state.page==='recent'&&state.by==='recent')visible=rows.filter(r=>state.filter==='All'||kind(r)===state.filter);
+ visible=views.filter(visible);
  limit=100;selected=visible.find(r=>r===previous)||null;
  if(!selected&&previous)deck.reset();
  $('title').textContent=state.q?'Results for “'+state.q+'”':state.path.at(-1)||nav[state.page];
@@ -223,7 +225,7 @@ function browse(path=[],q='',page='home',history='push'){
 }
 function shutdown(){
  ended=true;key='';
- $('transfers').close();$('transferList').replaceChildren();deadline=null;mirror.clear();projectView.clear();tilePreview.clear();sketch?.clear();deck.reset();menu(false);
+ $('transfers').close();$('transferList').replaceChildren();deadline=null;mirror.clear();views.clear();projectView.clear();tilePreview.clear();sketch?.clear();deck.reset();menu(false);
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!=='closed';
  for(const id of ['rows','roots','crumbs','format','track','space','used','session','detail','title','count','favCount'])$(id).replaceChildren();
  $('usage').hidden=true;$('query').value='';$('mode').textContent='Disconnected';$('end').hidden=true;
@@ -308,7 +310,7 @@ for(const b of document.querySelectorAll('[data-by]'))b.onclick=()=>{
  state.by=b.dataset.by;paint()
 };
 document.addEventListener('keydown',e=>{
- if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('transfers').open||$('safety').open||$('shortcuts').open)return;
+ if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('viewsDialog').open||$('transfers').open||$('safety').open||$('shortcuts').open)return;
  if(e.key==='Escape'){menu(false);if(screen!=='library')return;if(state.q)browse([]);else $('clear').click();return}
  if(e.target.closest('input,select,textarea'))return;
  if(e.key==='?'){$('keys').click();return}

@@ -13,9 +13,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - run: python3 -I -B maschwing.py --self-test
-      - run: python3 -I -B tools/check_catalog.py
-      - run: node tools/check_ui.cjs
-      - run: python3 -I -B device/test_web.py
-      - run: python3 -I -B device/launch.py --check
-      - run: node --check web/app.js && node --check web/demo.js && node tools/test_demo.cjs
+      - name: Check tracked paths and public text
+        run: python3 -I -B tools/check_public.py --tracked
+      - name: Run offline tests
+        run: python3 -I -B tools/dev.py check
+      - name: Build and verify the source package
+        run: python3 -I -B tools/dev.py build

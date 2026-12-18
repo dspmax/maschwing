@@ -12,3 +12,16 @@ runs/
 .DS_Store
 
 Maschwing-Demo.html
+
+/build/
+/work/
+*.p12
+*.pfx
+*.ppk
+*.kdbx
+*.sqlite*
+*.mp3
+*.aiff
+*.flac
+*.mid
+*.tar.gz

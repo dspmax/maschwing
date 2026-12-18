@@ -43,6 +43,8 @@ class Tests(unittest.TestCase):
             self.assertNotIn(marker,b["index.html"])
         self.assertIn('id="transfers"',b["index.html"])
         self.assertIn('projects.js',b)
+        self.assertIn('views.js',b)
+        self.assertIn('id="openViews"',b['index.html'])
         self.assertIn('id="handoff"',b['index.html'])
         self.assertNotIn("subprocess",b["server.py"])
         self.assertNotIn("systemctl",b["server.py"])

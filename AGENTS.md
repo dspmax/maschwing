@@ -11,6 +11,10 @@ Maschwing is an independent browser companion for Maschine+. This repository is 
 
 ## Offline checks
 
+Run `python -I -B tools/dev.py check` and `python -I -B tools/dev.py build` for the full preflight. Read [EXTENDING.md](EXTENDING.md) for the view contract. Add public source files to tools/source-files.txt by exact path. Keep credentials, user content, generated builds and private test data out of the manifest. No outside code submissions until licensing is resolved.
+
+Individual checks follow.
+
 ```sh
 python -I -B maschwing.py --self-test
 python -I -B tools/check_catalog.py

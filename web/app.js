@@ -244,6 +244,7 @@ $('toBar').onclick=()=>task('Loading into the browser…',async()=>{
  }
 });
 $('live').onclick=()=>{if(!busy)page('displays')};$('community').onclick=()=>{if(!busy)page('communityPage')};
+$('risk').onclick=()=>$('safety').showModal();
 $('keys').onclick=()=>$('shortcuts').showModal();
 $('favorite').onclick=()=>star(selected);$('save').onclick=()=>download(selected);
 $('back').onclick=()=>{if(undo.length)navigate(undo.at(-1),'back')};
@@ -269,7 +270,7 @@ for(const b of document.querySelectorAll('[data-by]'))b.onclick=()=>{
  state.by=b.dataset.by;paint()
 };
 document.addEventListener('keydown',e=>{
- if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('shortcuts').open)return;
+ if(ended||busy||e.ctrlKey||e.metaKey||e.altKey||$('safety').open||$('shortcuts').open)return;
  if(e.key==='Escape'){menu(false);if(screen!=='library')return;if(state.q)browse([]);else $('clear').click();return}
  if(e.target.closest('input,select,textarea'))return;
  if(e.key==='?'){$('keys').click();return}

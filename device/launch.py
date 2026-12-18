@@ -115,6 +115,7 @@ def main():
     if args.stop:
         subprocess.run(cmd+["systemctl stop maschwing-web.service"],check=True)
         return
+    print("Experimental community software. Use at your own risk. Save and back up first. See SAFETY.md.",flush=True)
     print("Read-only web session for 30 minutes. HTTP is unencrypted. Use trusted private Wi-Fi only.")
     if args.mirror:print("Mirror enabled. NI MCP has no password. Enable it only on a trusted LAN and turn it off after use.")
     print("Keep USB Storage off. Leave the card inserted until End session. Enter the password only at the SSH prompt.",flush=True)

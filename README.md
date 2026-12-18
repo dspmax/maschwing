@@ -1,5 +1,7 @@
 # Maschwing
 
+> **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](SAFETY.md) before connecting.
+
 **A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
 
 ## Try a beat in under a minute

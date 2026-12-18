@@ -1,5 +1,7 @@
 # Maschwing on Maschine+ · experimental
 
+> **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](../SAFETY.md) before connecting.
+
 Start the session from a computer. The instrument serves the web page and files directly. Once started, the computer can disconnect. No account or software installation on the phone. Your browser must be on the same trusted private network.
 
 **HTTP is unencrypted.** The random link is a bearer credential. A network observer could read the link or files. Use a private, isolated network with people and devices you trust. Never forward port 8765, expose the service to the internet, post the link or use public Wi-Fi. Keep MCP off unless testing the optional mirror.

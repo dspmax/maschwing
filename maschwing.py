@@ -594,6 +594,7 @@ def run(args):
         print(probe_source(args.transport))
         return
     if os.name!="nt":sys.exit("Run on the Windows studio PC.")
+    print("Experimental community software. Use at your own risk. Save and back up first. See SAFETY.md.",flush=True)
     print(f"{name}  |  {host}   Keep USB Storage mode off. Enter your password at the SSH prompt only.",flush=True)
     with subprocess.Popen(ssh_command(host,args.unit,args.transport),stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
         try:

@@ -31,6 +31,7 @@
  <button id="menu" class="icon mobile" data-icon="menu" title="Navigation"></button>
  <div class="connection"><i></i><strong id="device">Maschine+</strong><span id="mode">Connecting</span></div>
  <div class="spacer"></div>
+ <button id="risk" aria-label="Experimental build. Read safety information">Safety</button>
  <span id="session"></span><button id="keys" class="icon" title="Keyboard shortcuts (?)" data-icon="keyboard"></button>
  <button id="end" class="icon" data-icon="power" title="End session" hidden></button>
 </header>
@@ -131,6 +132,14 @@
 </section>
 <section id="closed" hidden><h1>Session closed</h1><p>Open a new private link from the launcher to reconnect.</p></section>
 </main></div>
+<dialog id="safety" aria-labelledby="safetyTitle"><form method="dialog">
+ <button class="icon" data-icon="close" title="Close safety information"></button>
+ <h2 id="safetyTitle">Before connecting</h2>
+ <p>Maschwing is an independent experiment. Native Instruments and inMusic do not sponsor or support this project. All marks belong to their owners.</p>
+ <p>Use at your own risk. Save your work and verify a backup. Keep the SD card in place and USB Storage off during use. A project file alone can leave samples behind.</p>
+ <p>Device sessions use unencrypted HTTP. Keep links private. Use trusted, isolated Wi-Fi. Anyone on the network can control Maschine+ while NI MCP is enabled. Switch it off after mirroring.</p>
+ <p>Provided as is. To the extent permitted by law, the authors and contributors disclaim warranties and liability for damage or loss, including lost data. Mandatory rights remain in effect. Read SAFETY.md in the project for details.</p>
+ </form></dialog>
 <dialog id="shortcuts"><form method="dialog"><button class="icon" data-icon="close" title="Close"></button><h2>Keyboard shortcuts</h2>
 <p><kbd>/</kbd> Search all folders</p><p><kbd>↑</kbd> <kbd>↓</kbd> Select a row</p><p><kbd>Enter</kbd> Open folder or preview</p><p><kbd>Space</kbd> Play or pause</p><p><kbd>L</kbd> Loop</p><p><kbd>F</kbd> Toggle favorite</p><p><kbd>Backspace</kbd> Up a folder</p><p><kbd>Esc</kbd> Clear selection or search</p></form></dialog>
 </body></html>

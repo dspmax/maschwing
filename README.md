@@ -13,6 +13,16 @@ Browse Maschine+ over Wi-Fi, audition sounds and take a set of files back to you
 3. To try a community-style filter, import [liquid-drums.json](examples/views/liquid-drums.json) under **Views**. These JSON definitions filter existing results in your browser. [See the format and examples](EXTENDING.md).
 4. For a real instrument, read the [device guide](device/README.md) first. Only startup, browsing and a single file download were confirmed on the earlier hardware build. The new features still need independent testing.
 
+## Remote library
+
+- **Compare versions.** In Projects, choose **Same filename**, check the two Night Drive projects in the demo and select **Inspect two projects**. Review the folders before choosing **Compare files**. The demo files are synthetic placeholders.
+
+- **Projects** lists project files across the allowed music folders, newest first. Select a project to inspect its folder or go directly to the source folder.
+- **Presets** searches user files by name and folder. Filter by type, then choose **Same filename** to review names used in multiple folders. This compares names only.
+- **Collections** saves checked projects and presets as a private list on your computer. Reopen it to see which paths still match the scanned dates and sizes. Keep your music backups separately.
+- **Show screens** keeps the dual display viewer with the library when mirroring is enabled. Start capture explicitly. The offline demo uses simulated displays.
+
+
 ## Local development
 
 Run from the extracted folder with Python 3.11+ and Node.js 20+. Use `python3` where applicable. The demo itself needs only a browser.

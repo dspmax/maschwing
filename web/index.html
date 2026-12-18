@@ -5,6 +5,7 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
+<script defer src="organizer.js"></script>
 <script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="views.js"></script><script defer src="app.js"></script>
 </head>
 <body>
@@ -13,6 +14,8 @@
  <nav aria-label="Library">
   <small>Library</small>
   <button id="home" data-icon="files" aria-current="page">All files</button>
+  <button id="songs" data-icon="grid">Projects<span id="projectCount"></span></button>
+  <button id="sounds" data-icon="preset">Presets<span id="presetCount"></span></button>
   <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
   <button id="recent" data-icon="clock">Recent</button>
   <button id="projects" data-icon="grid">Project handoff</button>
@@ -39,6 +42,7 @@
 </header>
 <main>
 <div id="message" role="status" hidden></div>
+<div id="scanLine" hidden><span id="scanProgress" role="status"></span><button id="scanCancel">Cancel scan</button></div>
 <section id="library">
  <div class="pathrow">
   <div class="flex navbuttons">
@@ -49,8 +53,31 @@
   <form id="search"><button class="icon" data-icon="search" title="Search all music folders"></button><input id="query" type="search" placeholder="Search all folders" aria-label="Search all music folders" maxlength="80"><kbd>/</kbd></form>
  </div>
  <div class="headline"><h1 id="title">All files</h1><span id="count"></span><div class="spacer"></div>
+ <button id="dock" data-icon="screens" aria-pressed="false" hidden>Show screens</button>
  <button id="openViews" data-icon="preset" aria-haspopup="dialog">Views</button>
  <button id="add" hidden data-icon="plus">Import WAV</button><input type="file" accept=".wav" multiple hidden id="file"></div>
+ <div id="organizer" hidden>
+  <div class="facetBar">
+   <select id="orgType" aria-label="File type"></select>
+   <select id="orgRoot" aria-label="Music folder"></select>
+   <button id="orgNames" aria-pressed="false">Same filename</button>
+   <button id="orgReset">Clear filters</button>
+   <button id="orgRefresh" data-icon="refresh">Rescan</button>
+  </div>
+  <div id="orgStatus" role="status"></div>
+  <details id="collections">
+   <summary>Collections <span id="setSummary"></span></summary>
+   <p>Check projects or presets across folders. Save a private list to reopen later on this card. Only filenames, folder paths, sizes and dates are included.</p>
+   <div class="facetBar">
+    <input type="text" id="setName" aria-label="Collection name" maxlength="48" placeholder="e.g. Friday live set">
+    <button id="setSave" data-icon="download" disabled>Save checked list</button>
+    <button id="setOpen">Open list</button><input id="setFile" type="file" accept=".json" hidden>
+   </div>
+   <div id="setReport" role="status"></div>
+   <ul id="setExceptions"></ul>
+  </details>
+  <div id="setActive" hidden><span id="setTitle"></span><button id="setCheck">Check matched files</button><button id="setClose">Show all</button></div>
+ </div>
  <article id="deck">
   <div class="summary flex">
    <button id="play" class="play" data-icon="play" title="Play / pause (Space)" disabled></button>
@@ -75,9 +102,11 @@
 <!--demo-only-->  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
 <!--/demo-only-->
   <button id="inspectProject" data-icon="grid" hidden>Inspect project folder</button>
+  <div id="orgLocation" hidden><span id="orgPath"></span><button id="reveal" data-icon="files">Open folder</button></div>
   <audio id="audio" preload="metadata"></audio>
  </article>
  <div class="tools"><div class="filters" id="filters"></div>
+  <button id="inspectPair" data-icon="grid" hidden>Inspect two projects</button>
   <div class="spacer"></div><button id="batch" data-icon="download" hidden>Review</button>
   <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
   <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
@@ -118,7 +147,7 @@
  <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
 </section><!--/demo-only-->
 <section id="displays" hidden>
- <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span></div>
+ <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span><button id="undock" hidden>Hide screens</button></div>
  <div id="viewer">
   <div id="glass"><canvas id="panel" width="960" height="272" aria-label="Left and right displays"></canvas><div id="waiting">Waiting for a frame</div></div>
   <div class="flex controls">
@@ -134,7 +163,7 @@
  <p id="mirrorInfo"></p>
 </section>
 <section id="handoff" hidden>
- <div class="headline"><h1>Project handoff</h1></div>
+ <div class="headline"><h1>Project handoff</h1><button id="backToLibrary" data-icon="left">Library</button></div>
  <p>Start with <b>Save Project with Samples</b> in Maschine. Choose one dedicated folder per version. You can package either copy or check what changed between them.</p>
  <div id="pair">
   <article>
@@ -155,6 +184,7 @@
   </article>
  </div>
  <p>Computer files are read locally in this tab. Pick only a dedicated project folder. Only supported music files are included. Up to 100 files, 64 MiB each and 128 MiB per folder. No project edits or uploads.</p>
+ <div id="compareCost"></div>
  <div class="flex barline"><button class="primary" id="compareSets" disabled>Compare files</button><strong id="diffSummary" role="status"></strong></div>
  <div id="diffRows"></div>
  <p>Comparison uses exact relative paths and file contents. A matching folder can still have missing external samples or incompatible plug-ins. Extract a ZIP into a new folder and open the copy in Maschine to check it.</p>

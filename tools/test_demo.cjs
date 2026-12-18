@@ -28,7 +28,36 @@ const {localProject,deviceProject,compareProjects,projectStamp,shapePad,tileWalk
   assert.deepEqual(restored,states[0])
  }
  const sim=demoCard(),root=await sim('list');
- assert.equal(root.rows.length,4);
+ assert.equal(root.rows.length,6);
+ const {collectInventory,organizeFilter,matchCollection,parseCollection,collectionText}=env;
+ const scan=await collectInventory((scan,cancel)=>sim('list',[],'',{scan,cancel}),()=>{},()=>false);
+ const index=scan.index;
+ const projects={page:'songs',q:''},presets={page:'sounds',q:''};
+ assert.equal(organizeFilter(index,projects).length,5);
+ assert.equal(organizeFilter(index,presets).length,8);
+ assert.equal(organizeFilter(index,{...projects,repeat:true}).length,2);
+ assert.equal(organizeFilter(index,{...presets,repeat:true}).length,2);
+ const letterIndex=env.organizeIndex(['Synth A','Synth B'].map(x=>({path:['User Content',x,'Orbit.nksf']})));
+ assert.equal(organizeFilter(letterIndex,{...presets,q:'orbit synth b'}).length,1);
+ assert.equal(organizeFilter(index,{...presets,format:'NKS effects'}).length,1);
+ assert.equal(organizeFilter(index,{...presets,folder:'User Content / Massive'}).length,2);
+ const matches=organizeFilter(index,{...presets,q:'orbit MONARK'});
+ assert.equal(matches.length,1);
+ const list=parseCollection(collectionText('Live set',[matches[0],organizeFilter(index,projects)[0]]));
+ assert.equal(matchCollection(index,list).allowed.size,2);
+ list.members[0].modified++;
+ list.members[1].path[0]='Moved';
+ const stale=matchCollection(index,list);
+ assert.equal(stale.allowed.size,0);assert.equal(stale.exceptions.length,2);
+ list.members[1].path[0]='..';
+ assert.throws(()=>parseCollection(JSON.stringify(list)));
+ assert.throws(()=>parseCollection(collectionText('Repeat',[matches[0],matches[0]])));
+ const cancelled=[];
+ await assert.rejects(collectInventory(async(token,cancel)=>{
+  cancelled.push(cancel);return {rows:[],cursor:'a'.repeat(32),visited:1}
+ },()=>{},()=>true),/cancelled/);
+ assert.deepEqual(cancelled,[false,true]);
+ console.log('Project and preset index, filters, collection matching and cancellation passed.');
  assert.equal((await sim('list',['Night Drive'])).rows.length,12);
  const kicks=(await sim('list',[],'kICk')).rows;
  assert.equal(kicks.length,3);
@@ -71,6 +100,19 @@ const {localProject,deviceProject,compareProjects,projectStamp,shapePad,tileWalk
  const sample={path:[...sub.path,'Pad.wav'],size:5};
  const instrument=await deviceProject(project,async path=>({rows:path.length===2?[project,sub]:[sample]}));
  assert.equal(instrument.paths.get('Samples/Pad.wav').original,sample);
+ const alt={...project,path:['Projects','Archive','Kit.mxprj']};
+ const older=await deviceProject(alt,async()=>({rows:[alt]}));
+ assert.equal(env.comparisonCost(instrument,older),2);
+ assert.equal(env.comparisonCost(left,right),0);
+ const originals=[];
+ const pairDiff=await compareProjects(instrument,older,async item=>{
+  originals.push(item.original);return new Blob([item.original===project?'1':'2'])
+ },()=>{});
+ assert.deepEqual(originals,[project,alt]);
+ assert.equal(pairDiff.find(r=>r.name==='Kit.mxprj').status,'Different');
+ assert.equal(pairDiff.find(r=>r.name==='Samples/Pad.wav').status,'A only');
+ await assert.rejects(deviceProject(project,async()=>({rows:[{...project,modified:101}]})),/changed/);
+ await assert.rejects(deviceProject(project,async()=>({rows:[{...project,size:9}]})),/changed/);
  const stamp=projectStamp(instrument);instrument.items[0].modified++;assert.notEqual(stamp,projectStamp(instrument));
  await assert.rejects(deviceProject(project,async()=>({partial:true})),/incomplete/);
  await assert.rejects(deviceProject({...project,path:['Projects','Kit.mxprj']},async()=>({rows:[]})),/root/);

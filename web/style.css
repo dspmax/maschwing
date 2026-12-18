@@ -197,3 +197,47 @@ p{color:var(--sub);line-height:1.6}dialog{min-width:min(370px,94vw);color:var(--
 #viewError,#activeView{color:var(--accent)}
 #activeView{overflow-wrap:anywhere;padding:2px 10px 2px 14px;background:#28221f;border-left:3px solid var(--accent);margin:10px 0}
 @media(max-width:680px){#library .headline{flex-wrap:wrap}#openViews,#add{padding:8px 10px;min-height:40px}#title{max-width:100%}#viewsDialog{padding:14px}}
+#projectCount,#presetCount{margin-left:auto;font-size:12px;color:var(--sub)}
+#scanLine,.facetBar,#orgLocation,#setActive{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#scanLine{position:sticky;top:0;background:#272b30;z-index:3;padding:12px;justify-content:space-between;border-left:3px solid var(--cool)}
+#orgLocation,#setActive{justify-content:space-between;margin-top:10px;overflow-wrap:anywhere}
+#orgPath,#orgStatus,#setReport,#setExceptions,#collections p{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+#orgStatus,#setReport,#setActive{margin:10px 0}
+#orgLocation span{min-width:0;flex:1}
+#collections{padding:12px 0;border-block:1px solid var(--line)}
+#collections summary{cursor:pointer;font-weight:600}
+#setActive,#setSummary,#scanProgress{color:var(--cool)}
+#setExceptions{max-height:10rem;overflow:auto}
+.facetBar select,.facetBar input{max-width:100%;min-width:0;flex:1 1 145px}
+.facetBar input{padding:10px;background:var(--box);border:1px solid #41434a;border-radius:7px}
+.facetBar>*{min-height:42px}
+#orgNames[aria-pressed=true]{background:#35271f;border-color:var(--accent)}
+#library .headline{flex-wrap:wrap}
+#library,#displays{min-width:0}
+.docked{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,34%);gap:0 22px;align-items:start}
+.docked #message,.docked #scanLine{grid-column:1/-1}
+.docked #displays{position:sticky;top:14px;grid-column:2}
+.docked #viewer{padding:12px}
+.docked #viewer .controls{gap:6px;margin-top:10px}
+.docked #viewer .controls .spacer{display:none}
+.docked #viewer .controls button,.docked #viewer .controls select{padding:7px}
+.docked #viewer .controls .icon{min-width:30px;padding:4px}
+.docked .facetBar select{flex-basis:100px}
+.docked .facetBar button{padding-inline:9px}
+.docked #displays #mirrorInfo{font-size:12px}
+#orgStatus,#setActive{overflow-wrap:anywhere}
+#collections summary{padding:5px 0}
+.docked #displays .headline{margin-top:0;flex-wrap:wrap}
+.docked #displays h1{font-size:18px}
+.docked #undock{margin-left:auto}
+.docked .pathrow,.docked .tools,.docked #deck>.flex:not(.summary){flex-wrap:wrap}
+.docked #search{flex:1;min-width:210px}
+.docked .row{gap:6px;padding-inline:10px}
+@media(max-width:1250px){
+ .docked{display:flex;flex-direction:column;align-items:stretch}
+ .docked #displays{position:static;order:-1;max-width:680px;width:100%;margin:0 auto 14px}
+ .docked #scanLine,.docked #message{order:-2}
+ .docked #displays .headline{margin-bottom:8px}
+ .docked #stats,.docked #mirrorInfo{font-size:12px}
+}
+@media(max-width:680px){.facetBar>*{flex:auto}#orgLocation span{flex-basis:100%}#library .headline{gap:6px}#library .headline .spacer{display:none}}

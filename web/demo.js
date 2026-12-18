@@ -44,7 +44,24 @@ function demoCard(){
  add('Synths/Minor Nine.wav',makeSound('pad',196,10));
  add('Synths/Bell E.wav',makeSound('bell',329,4));
  add('MIDI/Two Steps.mid',new Blob([Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,0,96,77,84,114,107,0,0,0,12,0,144,36,100,96,128,36,0,0,255,47,0])]));
+ // Synthetic file entries for exercising the organizer. No instrument content.
+ for(const path of ['Projects/Night Drive/Night Drive.mxprj','Projects/Live/Night Drive.mxprj',
+   'Projects/Archive/Glass.mprj','Projects/Live/Glass VIP.mxprj','Projects/Sketches/First Snow.mxprj',
+   'User Content/Massive/Glacier.nksf','User Content/Massive/Low Orbit.nksf','User Content/Monark/Low Orbit.nksf',
+   'User Content/FX/Afterglow.nksfx','User Content/Groups/Ghost Notes.mxgrp','User Content/Sounds/Sub A.mxsnd',
+   'User Content/Sounds/Sub B.mxsnd','User Content/FX/Tape.mxfx']){
+  add(path,new Blob(['Maschwing demo placeholder only: '+path]))
+ }
+ add('Projects/Night Drive/Samples/Half Light.wav',makeSound('break',60,8));
  return async(op,path=[],q='',file)=>{
+  if(op==='list'&&file?.scan){
+   const rows=[];
+   for(const [key,{blob,modified}] of files){
+    const r={path:key.split('/'),dir:false,size:blob.size,modified};
+    if(['Project','Preset'].includes(kind(r)))rows.push(r)
+   }
+   return {rows,cursor:null,partial:false,visited:files.size}
+  }
   if(op==='file'){const f=files.get(path.join('/'));if(!f)throw Error('File missing.');return f.blob}
   if(op==='upload'){
    const target='Imports/'+file.name;

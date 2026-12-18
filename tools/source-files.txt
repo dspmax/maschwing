@@ -34,6 +34,7 @@ web/index.html
 web/library.js
 web/midi.js
 web/mirror.js
+web/organizer.js
 web/player.js
 web/projects.js
 web/sketch.js

@@ -1,0 +1,176 @@
+'use strict';
+// All classification and collection matching happens in the browser.
+// Imported references are display data only. Only scanned rows can reach the player or download code.
+function organizeIndex(rows){
+ const types={mxprj:'Projects',mprj:'Legacy projects',mxgrp:'Groups',mgrp:'Groups',mxkit:'Kits',
+  mxsnd:'Sounds',msnd:'Sounds',nksf:'NKS instruments',nksfx:'NKS effects',mxfx:'Effects',
+  mxinst:'Instruments',mxpreset:'Presets',mxpat:'Patterns',mxscene:'Scenes'};
+ const seen=new Map(),existing=new Map(),pages={songs:[],sounds:[]};
+ for(const row of rows){
+  const id=idOf(row),name=nameOf(row),ext=name.split('.').pop().toLowerCase();
+  if(row.dir||!Object.hasOwn(types,ext)||existing.has(id))continue;
+  const page=kind(row)==='Project'?'songs':'sounds';
+  const file=name.normalize('NFC').toUpperCase(),folder=row.path.slice(0,-1).join(' / ');
+  const entry={row,id,file,folder,type:types[ext],text:row.path.join(' ').normalize('NFC').toLowerCase()};
+  existing.set(id,row);pages[page].push(entry);seen.set(file,(seen.get(file)||0)+1)
+ }
+ return {pages,existing,seen}
+}
+function organizeFilter(index,state,allowed=null){
+ const words=state.q.normalize('NFC').toLowerCase().trim().split(/\s+/);
+ return index.pages[state.page].filter(e=>
+  (!allowed||allowed.has(e.id))&&(!state.format||e.type===state.format)&&
+  (!state.folder||e.folder===state.folder)&&(!state.repeat||index.seen.get(e.file)>1)&&
+  words.every(w=>w.length===1&&words.length>1?e.text.split(/[^\p{L}\p{N}]+/u).includes(w):e.text.includes(w))).map(e=>e.row)
+}
+function collectionText(name,items){
+ if(!name.trim()||name.length>48||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(name))throw Error('Enter a short name for this list.');
+ if(!items.length||items.length>500)throw Error('Check between 1 and 500 projects or presets.');
+ const text=JSON.stringify({version:1,name:name.trim(),members:items.map(({path,size,modified})=>({path,size,modified}))});
+ if(new TextEncoder().encode(text).length>512*1024)throw Error('This list is too large. Save a smaller selection.');
+ return text
+}
+function parseCollection(text){
+ const list=JSON.parse(text);
+ if(list?.version!==1||typeof list.name!=='string'||!Array.isArray(list.members))throw Error();
+ const ids=new Set();
+ for(const item of list.members){
+  if(!Array.isArray(item?.path)||item.path.length<2||item.path.length>33||
+   !item.path.every(p=>typeof p==='string'&&p.length>0&&p.length<=510&&!p.startsWith('.')&&
+    !/[/\\:\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(p))||
+   !Number.isSafeInteger(item.size)||item.size<0||!Number.isSafeInteger(item.modified)||ids.has(idOf(item)))throw Error();
+  ids.add(idOf(item))
+ }
+ return JSON.parse(collectionText(list.name,list.members))
+}
+function matchCollection(index,list){
+ const allowed=new Set(),exceptions=[];
+ for(const member of list.members){
+  const id=idOf(member),row=index.existing.get(id);
+  if(row&&row.size===member.size&&row.modified===member.modified)allowed.add(id);
+  else exceptions.push((row?'Metadata changed':'Not found in scan')+' · '+member.path.join(' / '))
+ }
+ return {allowed,exceptions}
+}
+async function collectInventory(fetchPage,progress,cancelled){
+ let cursor='begin',partial=false,visited=0;
+ const rows=[];
+ do{
+  const part=await fetchPage(cursor,false);
+  cursor=part.cursor;
+  if(cancelled()){
+   if(cursor)await fetchPage(cursor,true).catch(()=>{});
+   throw Error('Scan cancelled. Previous results kept.')
+  }
+  if(!Array.isArray(part.rows)||!Number.isSafeInteger(part.visited)||part.visited<visited||
+     (cursor&&part.visited===visited)||part.visited>80000||rows.length+part.rows.length>20000||
+     !(cursor===null||typeof cursor==='string'&&/^[a-f0-9]{32}$/.test(cursor)))throw Error('Unexpected scan response.');
+  rows.push(...part.rows);visited=part.visited;partial||=part.partial;
+  progress(visited,rows.length);
+  if(cursor)await new Promise(resolve=>setTimeout(resolve,35))
+ }while(cursor);
+ return {index:organizeIndex(rows),partial}
+}
+function libraryOrganizer(call){
+ let cached=null,active=null,match=null,optionsFor='',cancelled=false,scannedAt='';
+ const isPage=p=>p==='songs'||p==='sounds';
+ const selectedItems=()=>[...chosen.values()].filter(r=>['Project','Preset'].includes(kind(r)));
+ function selection(){
+  const n=selectedItems().length;
+  $('setSave').disabled=n<1||n>500;
+  $('setSummary').textContent=n?'· '+n+' checked':'';
+ }
+ function reconcile(){
+  match=active?matchCollection(cached.index,active):null;
+  $('setActive').hidden=!active;
+  $('setTitle').textContent=active?active.name+' · '+match.allowed.size+' of '+active.members.length+' matched across both views'+(match.exceptions.length?' · Review missing or changed entries in Collections':''):'';
+  if(match?.exceptions.length)$('collections').open=true;
+  $('setExceptions').replaceChildren(...(match?.exceptions||[]).map(t=>elem('li','',t)));
+  $('setReport').textContent=active?'Matched by path, size and date. Contents were not compared. Changed or missing files are excluded.':'';
+ }
+ function clear(){
+  cancelled=true;cached=active=match=null;optionsFor='';
+  for(const id of ['orgRoot','orgType','setReport','setTitle','setExceptions','orgStatus','projectCount','presetCount','orgPath','scanProgress','setSummary'])$(id).replaceChildren();
+  $('setName').value='';$('setFile').value='';$('scanLine').hidden=true
+ }
+ async function read(target,force){
+  if(!cached||force){
+   cancelled=false;$('scanLine').hidden=false;$('scanProgress').textContent='Reading project and preset names…';
+   try{
+    const data=await collectInventory((scan,cancel)=>call('list',[],'',{scan,cancel}),
+     (visited,n)=>{$('scanProgress').textContent=n+' files found · '+visited+' entries checked'},()=>cancelled||ended);
+    if(ended)return;
+    cached=data;optionsFor='';scannedAt=new Date().toLocaleTimeString();
+    for(const [p,id] of [['songs','projectCount'],['sounds','presetCount']]){
+     $(id).textContent=cached.index.pages[p].length+(cached.partial?'+':'')
+    }
+    let dropped=0;
+    for(const row of selectedItems()){
+     const now=cached.index.existing.get(idOf(row));
+     if(!now||now.size!==row.size||now.modified!==row.modified){chosen.delete(idOf(row));dropped++}
+    }
+    cached.dropped=dropped;reconcile()
+   }catch(e){
+    if(cancelled)throw e;
+    throw Error('Could not finish the scan. Check the connection and retry in 20 seconds. '+e.message)
+   }finally{$('scanLine').hidden=true}
+  }
+  return {rows:cached.index.pages[target].map(e=>e.row),partial:cached.partial}
+ }
+ function options(id,all,key,field){
+  const select=$(id),names=new Set(cached.index.pages[state.page].map(r=>r[key]));
+  const option=(s,v)=>{const o=elem('option','',s);o.value=v;return o};
+  select.replaceChildren(option(all,''),...[...names].sort(compare.compare).map(s=>option(s,s)));
+  if(!names.has(state[field]))state[field]=''
+ }
+ function filter(){
+  if(optionsFor!==state.page){
+   options('orgType','All types','type','format');options('orgRoot','All folders','folder','folder');
+   optionsFor=state.page
+  }
+  $('orgType').value=state.format;$('orgRoot').value=state.folder;
+  $('orgNames').setAttribute('aria-pressed',String(state.repeat));
+  $('orgStatus').textContent=(cached.partial?'Partial scan. Some folders or files could not be listed. ':'')+
+   (cached.dropped?cached.dropped+' changed or unavailable items unchecked. ':'')+
+   'Scanned at '+scannedAt+' · '+(state.repeat?'Matching filenames across folders. Contents may differ.':'Search by name or folder. Rescan after saving on Maschine+.');
+  const items=organizeFilter(cached.index,state,match?.allowed);
+  return sorted(items,'All',state.by,state.order)
+ }
+ function reset(){
+  Object.assign(state,{q:'',folder:'',format:'',repeat:false});$('query').value='';paint()
+ }
+ $('orgType').onchange=()=>{state.format=$('orgType').value;paint()};
+ $('orgRoot').onchange=()=>{state.folder=$('orgRoot').value;paint()};
+ $('orgNames').onclick=()=>{state.repeat=!state.repeat;if(state.repeat){state.by='name';state.order=1}paint()};
+ $('orgReset').onclick=reset;
+ $('orgRefresh').onclick=()=>navigate({...state},'refresh');
+ $('scanCancel').onclick=()=>{cancelled=true};
+ $('setSave').onclick=()=>{
+  try{
+   const name=$('setName').value.trim(),text=collectionText(name,selectedItems());
+   saveAs(new Blob([text],{type:'application/json'}),'Maschwing-'+name.replace(/[^a-z0-9 _-]+/ig,'_')+'.json');
+   $('setReport').textContent='List sent to your browser. Keep it private. This download contains no music files.'
+  }catch(e){$('setReport').textContent=e.message}
+ };
+ $('setOpen').onclick=()=>$('setFile').click();
+ $('setFile').onchange=async()=>{
+  const file=$('setFile').files[0];$('setFile').value='';
+  if(!file)return;
+  try{
+   if(file.size>512*1024)throw Error();
+   const list=parseCollection(await file.text());
+   if(ended||!isPage(state.page)||busy)return;
+   active=list;$('setName').value=list.name;reconcile();reset()
+  }catch{if(!ended)$('setReport').textContent='Choose a valid Maschwing collection up to 512 KiB.'}
+ };
+ $('setClose').onclick=()=>{active=null;reconcile();reset()};
+ $('setCheck').onclick=()=>{
+  if(!match||busy||ended)return;
+  for(const id of match.allowed){
+   const row=cached.index.existing.get(id);
+   if(transferable(row))chosen.set(id,row)
+  }
+  drawRows();notice('Added matching files within transfer limits. Review all checked files before downloading.')
+ };
+ return {isPage,read,filter,selection,clear}
+}

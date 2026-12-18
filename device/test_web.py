@@ -17,6 +17,15 @@ srv=runpy.run_path(str(HERE/"server.py"))
 launch=runpy.run_path(str(HERE/"launch.py"))
 Library=srv["Library"]
 
+class LocalRequest(http.client.HTTPConnection):
+    """Send small fixture headers and body together, including refused requests."""
+    def send(self, data):
+        self.request_bytes.extend(data)
+    def request(self, *args, **kwargs):
+        self.request_bytes=bytearray()
+        super().request(*args,**kwargs)
+        super().send(self.request_bytes)
+
 class Tests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
@@ -44,6 +53,10 @@ class Tests(unittest.TestCase):
         self.assertIn('id="transfers"',b["index.html"])
         self.assertIn('projects.js',b)
         self.assertIn('views.js',b)
+        self.assertIn('organizer.js',b)
+        self.assertNotIn('loopcut.js',b)
+        self.assertIn('id="songs"',b["index.html"])
+        self.assertIn('id="sounds"',b["index.html"])
         self.assertIn('id="openViews"',b['index.html'])
         self.assertIn('id="handoff"',b['index.html'])
         self.assertNotIn("subprocess",b["server.py"])
@@ -105,6 +118,55 @@ class Tests(unittest.TestCase):
             self.assertFalse(srv["music"](bad),bad)
         self.assertTrue(srv["music"]("Bass 01.WAV"))
 
+    def test_inventory_walk(self):
+        from contextlib import nullcontext
+        from stat import S_IFDIR, S_IFLNK, S_IFREG
+        stats=[]
+        def entry(name,mode=S_IFREG,dev=1):
+            def metadata(*,follow_symlinks):
+                self.assertFalse(follow_symlinks)
+                stats.append(name)
+                return SimpleNamespace(st_mode=mode,st_dev=dev,st_size=12,st_mtime=123)
+            return SimpleNamespace(name=name,is_dir=lambda *,follow_symlinks:mode==S_IFDIR,stat=metadata)
+        tree={("Samples",):[entry("file.wav"),entry("Custom",S_IFDIR),entry("Folder",S_IFDIR),
+             entry("Link.nksf",S_IFLNK),entry("Other",S_IFDIR,2),entry("New.mxprj"),entry(".hidden.nksf")],
+             ("Samples","Folder"):[entry("Glass.NKSF"),entry("Broken.mxgrp",dev=2)]}
+        with patch.object(self.lib,"directory",side_effect=lambda path:nullcontext(tuple(path))), \
+             patch.object(os,"scandir",side_effect=lambda fd:nullcontext(tree[fd])), \
+             patch.object(os,"fstat",return_value=SimpleNamespace(st_dev=1)):
+            result=[r["path"] for r in self.lib.inventory() if r]
+        self.assertEqual(result,[["Samples","New.mxprj"],["Samples","Folder","Glass.NKSF"]])
+        self.assertNotIn("file.wav",stats)
+        self.assertNotIn("Custom",stats)
+
+    def test_inventory_pages(self):
+        def entries():
+            for i in range(320):
+                yield dict(path=["Projects",str(i)+".mxprj"],size=10,modified=i,dir=False)
+            yield False
+        inventory=srv['Inventory'](SimpleNamespace(inventory=entries))
+        first=inventory.page('begin')
+        self.assertGreater(len(first['rows']),0)
+        self.assertLessEqual(len(first['rows']),128)
+        token=first['cursor']
+        with self.assertRaises(ValueError):inventory.page("begin")
+        with self.assertRaises(ValueError):inventory.page("bad")
+        second=inventory.page(token)
+        with self.assertRaises(ValueError):inventory.page(token)
+        rows=first['rows']+second['rows']
+        while second['cursor']:
+            second=inventory.page(second['cursor'])
+            rows+=second['rows']
+        self.assertTrue(second['partial'])
+        self.assertEqual([r['modified'] for r in rows],list(range(320)))
+        token=inventory.page('begin')['cursor']
+        self.assertEqual(inventory.page(token,True),{})
+        self.assertIsNone(inventory.steps)
+        token=inventory.page('begin')['cursor']
+        inventory.expires=0
+        with self.assertRaises(ValueError):inventory.page(token)
+        self.assertIsNone(inventory.steps)
+
     def test_routes(self):
         class TestServer(srv["Server"]):
             def verify_request(self,*args):return True
@@ -113,19 +175,35 @@ class Tests(unittest.TestCase):
             server.library=self.lib
             server.key=b"test"
             server.hosts={"localhost"}
-            def send(route,method="POST",path=None,**extra):
+            def send(route,method="POST",path=None,payload=None,**extra):
                 headers={"Host":"localhost","Origin":"http://localhost","X-Maschwing":"test",
                          "Content-Type":"application/json",**extra}
-                c=http.client.HTTPConnection(*server.server_address,timeout=3)
+                c=LocalRequest(*server.server_address,timeout=3)
                 t=threading.Thread(target=server.handle_request,daemon=True)
                 t.start()
                 try:
-                    c.request(method,route,json.dumps({"path":path or [],"q":""}),headers)
+                    body=json.dumps(payload or {"path":path or [],"q":""}) if method=="POST" else None
+                    c.request(method,route,body,headers)
                     res=c.getresponse()
                     return res.status,res.read()
                 finally:c.close();t.join(timeout=3)
             self.assertEqual(send("/","GET"),(200,b"page"))
             self.assertEqual(send("/list")[0],200)
+            scan={"scan":"begin","cancel":False}
+            self.assertEqual(send("/list",payload=scan,**{"X-Maschwing":"bad"})[0],403)
+            self.assertEqual(send("/list",payload={**scan,"path":["system"]})[0],400)
+            self.assertEqual(send("/file",payload=scan)[0],400)
+            self.assertEqual(send("/list",payload={**scan,"scan":"../outside"})[0],400)
+            server.library=runpy.run_path(str(HERE.parent/"tools"/"preview.py"))["Synthetic"]()
+            server.inventory=srv['Inventory'](server.library)
+            code,body=send("/list",payload=scan)
+            self.assertEqual(code,200)
+            result=json.loads(body)
+            self.assertEqual(len(result['rows']),7)
+            self.assertFalse(any(r["path"][-1].endswith(".wav") for r in result['rows']))
+            self.assertIsNone(result['cursor'])
+            server.library=self.lib
+            server.inventory=srv['Inventory'](server.library)
             self.assertEqual(send("/list",Origin="https://other.example")[0],403)
             self.assertEqual(send("/list",Host="other.example")[0],403)
             self.assertEqual(send("/file",**{"X-Maschwing":"bad"})[0],403)
@@ -154,6 +232,10 @@ class Tests(unittest.TestCase):
         self.assertEqual([r["path"] for r in self.lib.listing([],"dUb")["rows"]],[["Samples","Bass","Dub.wav"]])
         self.assertEqual(len(self.lib.listing(["Samples"],"")["rows"]),1)
         self.assertFalse(self.lib.listing([],".lua")["rows"])
+        (self.root/"Bass"/"Glass.NKSF").write_bytes(b"sound")
+        (self.root/"Custom"/"Hidden.mxprj").write_bytes(b"private")
+        (self.root/"Fake.mxgrp").symlink_to(self.parent/"External.wav")
+        self.assertEqual([r["path"] for r in self.lib.inventory() if r],[["Samples","Bass","Glass.NKSF"]])
         for parts in [["Samples","Alias.wav"],["Samples","Escape","External.wav"],
                       ["Samples","..","External.wav"],["Samples","Custom","Private.wav"],
                       ["etc","Private.wav"],["Samples","script.lua"]]:

@@ -42,6 +42,8 @@ class Tests(unittest.TestCase):
         for marker in ("Beat sketch","Use in beat","demo-only"):
             self.assertNotIn(marker,b["index.html"])
         self.assertIn('id="transfers"',b["index.html"])
+        self.assertIn('projects.js',b)
+        self.assertIn('id="handoff"',b['index.html'])
         self.assertNotIn("subprocess",b["server.py"])
         self.assertNotIn("systemctl",b["server.py"])
         compile(launch["BOOT"],"remote","exec")

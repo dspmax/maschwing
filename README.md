@@ -8,6 +8,8 @@
 
 Open [web/index.html](web/index.html) from a downloaded copy. Search for **kick**. Preview the matches and star the ones you like. Check files from different folders, choose **Review** and download a ZIP that keeps the library folders and filenames. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays.
 
+**Project handoff** compares two saved folders or one device project folder and a computer copy. It reports identical, different and one-sided files and packages a selected version with its folder structure. Follow the [handoff guide](device/README.md#project-handoff-over-wi-fi) before relying on a copy. The instrument remains read-only.
+
 The device browser focuses on library utilities. The standalone sequencer remains in the offline demo under **Offline experiments**. It cannot send a pattern to a Maschine project.
 
 [Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)

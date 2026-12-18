@@ -23,7 +23,9 @@ def tone(freq):
 
 class Synthetic:
     def __init__(self):
-        self.files={("Samples","Drums","Test Kick.wav"):tone(60),("Samples","Bell.wav"):tone(440)}
+        self.files={("Samples","Drums","Test Kick.wav"):tone(60),("Samples","Bell.wav"):tone(440),
+                    ("Projects","Fixture","Fixture.mxprj"):b"Mock file, not a loadable project",
+                    ("Projects","Fixture","Samples","Fixture.wav"):tone(220)}
     def listing(self,path,q):
         rows={}
         for key,blob in self.files.items():

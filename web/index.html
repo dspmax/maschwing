@@ -5,7 +5,7 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
-<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="app.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <aside id="rail">
@@ -15,6 +15,7 @@
   <button id="home" data-icon="files" aria-current="page">All files</button>
   <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
   <button id="recent" data-icon="clock">Recent</button>
+  <button id="projects" data-icon="grid">Project handoff</button>
   <small>Instrument</small>
   <button id="live" data-icon="screens">Screen mirror</button>
   <button id="utilities" data-icon="preset">Utilities</button>
@@ -72,6 +73,7 @@
   </div>
 <!--demo-only-->  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
 <!--/demo-only-->
+  <button id="inspectProject" data-icon="grid" hidden>Inspect project folder</button>
   <audio id="audio" preload="metadata"></audio>
  </article>
  <div class="tools"><div class="filters" id="filters"></div>
@@ -128,6 +130,32 @@
   <div id="stats" role="status"></div>
  </div>
  <p id="mirrorInfo"></p>
+</section>
+<section id="handoff" hidden>
+ <div class="headline"><h1>Project handoff</h1></div>
+ <p>Start with <b>Save Project with Samples</b> in Maschine. Choose one dedicated folder per version. You can package either copy or check what changed between them.</p>
+ <div id="pair">
+  <article>
+   <div class="flex"><span class="sideLetter">A</span><b>Project folder</b><span class="spacer"></span>
+    <button class="icon" data-icon="close" id="dropA" title="Clear folder A" disabled></button></div>
+   <div id="setA" class="projectFiles"></div>
+   <div class="flex barline"><button id="pickA" data-icon="files">Choose folder</button>
+    <input type="file" id="folderA" webkitdirectory multiple hidden>
+    <button id="packA" data-icon="download" disabled>ZIP A</button></div>
+  </article>
+  <article>
+   <div class="flex"><span class="sideLetter">B</span><b>Compare with</b><span class="spacer"></span>
+    <button class="icon" data-icon="close" id="dropB" title="Clear folder B" disabled></button></div>
+   <div id="setB" class="projectFiles"></div>
+   <div class="flex barline"><button id="pickB" data-icon="files">Choose folder</button>
+    <input type="file" id="folderB" webkitdirectory multiple hidden>
+    <button id="packB" data-icon="download" disabled>ZIP B</button></div>
+  </article>
+ </div>
+ <p>Computer files are read locally in this tab. Pick only a dedicated project folder. Only supported music files are included. Up to 100 files, 64 MiB each and 128 MiB per folder. No project edits or uploads.</p>
+ <div class="flex barline"><button class="primary" id="compareSets" disabled>Compare files</button><strong id="diffSummary" role="status"></strong></div>
+ <div id="diffRows"></div>
+ <p>Comparison uses exact relative paths and file contents. A matching folder can still have missing external samples or incompatible plug-ins. Extract a ZIP into a new folder and open the copy in Maschine to check it.</p>
 </section>
 <section id="utility" hidden>
  <div class="headline"><h1>Tile Drift</h1><span>Screen saver preview</span></div>

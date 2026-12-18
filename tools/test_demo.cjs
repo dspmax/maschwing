@@ -11,7 +11,7 @@ for(const [,f] of html.matchAll(/<script defer src="(.+?)"><\/script>/g)){
  const script=new vm.Script(src,{filename:f});
  if(f!=='app.js')script.runInContext(env)
 }
-const {shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrumMidi}=env;
+const {localProject,deviceProject,compareProjects,projectStamp,shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrumMidi}=env;
 (async()=>{
  for(let seed=0;seed<100;seed++){
   const {states,moves}=tileWalk(28,seed);
@@ -52,6 +52,27 @@ const {shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove
   await assert.rejects(zipFiles(paths.map(path=>({path,size:5})),()=>{reads++},()=>{},true),/unsafe/);
   assert.equal(reads,0)
  }
+ const local=(path,data)=>Object.assign(new Blob([data]),{webkitRelativePath:path,lastModified:1});
+ const left=localProject([local('V1/Kit.mxprj','A'),local('V1/Samples/Pad.wav','audio'),local('V1/A.wav','X'),local('V1/no.txt','text')]);
+ assert.equal(left.excluded,1);
+ const right=localProject([local('V2/Kit.mxprj','B'),local('V2/Samples/Pad.wav','audio'),local('V2/B.wav','X')]);
+ const delta=await compareProjects(left,right,r=>r.blob,()=>{});
+ const changes=Object.fromEntries(delta.map(r=>[r.name,r.status]));
+ assert.deepEqual(changes,{'Kit.mxprj':'Different','Samples/Pad.wav':'Identical','A.wav':'A only','B.wav':'B only'});
+ assert.throws(()=>localProject([local('V1/A.mxprj','a'),local('V1/B.mxprj','b')]),/dedicated/);
+ const bundle=await zipFiles(left.items,r=>r.blob,()=>{},true);
+ const checkProject=spawnSync(process.platform==='win32'?'python':'python3',['-I','-B','-c',
+ "import io,zipfile,sys;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None and len(z.namelist())==3 and z.read('V1/Kit.mxprj')==b'A' and z.read('V1/Samples/Pad.wav')==b'audio'"],
+ {input:Buffer.from(await bundle.arrayBuffer())});
+ assert.equal(checkProject.status,0,checkProject.stderr?.toString());
+ const project={path:['Projects','V1','Kit.mxprj'],size:1,modified:100};
+ const sub={dir:true,path:['Projects','V1','Samples']};
+ const sample={path:[...sub.path,'Pad.wav'],size:5};
+ const instrument=await deviceProject(project,async path=>({rows:path.length===2?[project,sub]:[sample]}));
+ assert.equal(instrument.paths.get('Samples/Pad.wav').original,sample);
+ const stamp=projectStamp(instrument);instrument.items[0].modified++;assert.notEqual(stamp,projectStamp(instrument));
+ await assert.rejects(deviceProject(project,async()=>({partial:true})),/incomplete/);
+ await assert.rejects(deviceProject({...project,path:['Projects','Kit.mxprj']},async()=>({rows:[]})),/root/);
  const out=await zipFiles([...kicks,kicks[0]],readItem,()=>{});
  const verify=spawnSync(process.platform==='win32'?'python':'python3',['-I','-B','-c',
  "import io,zipfile,sys;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None and len(set(z.namelist()))==4 and z.read(z.namelist()[0])==z.read(z.namelist()[3])"],
@@ -87,5 +108,5 @@ const {shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove
   77,84,114,107,0,0,0,14,0,153,36,64,25,38,100,24,67,100,0,255,47,0]);
  const result=readDrumMidi(running.buffer);
  assert.equal(result.hits,2);assert.equal(result.skipped,1);assert.equal(result.rounded,1);
- console.log('Browser checks passed: UI, search, WAV, offline import, ZIP CRC, MIDI round-trip and invalid input.')
+ console.log('Browser checks passed: UI, search, WAV, offline import, project packaging and comparison, ZIP CRC, MIDI round-trip and invalid input.')
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -27,6 +27,16 @@ Select **End session** to stop the web service for all browsers. Closing a tab l
 - The browser builds the archive locally, up to 100 files and 128 MiB combined. Only the selected files are included. A project may depend on external samples. A selection ZIP cannot substitute for a verified card backup.
 - Beat sketch is confined to the offline demo. The device bundle omits the sequencer and MIDI editor. This service cannot change a project.
 
+## Project handoff over Wi-Fi
+
+1. Start with a saved, dedicated folder. On desktop use [NI's Save Project with Samples procedure](https://support.native-instruments.com/support/solutions/articles/69000879595-maschine-sharing-projects-across-multiple-computers). Keep one .mxprj or .mprj at the folder's top level. Avoid making changes while copying.
+2. **From the instrument**, locate a project in a subfolder and choose **Inspect project folder**. A scan collects supported music files in that folder and its subfolders. It refuses a whole library root, multiple projects or an incomplete scan. If projects share a directory, use manual selection and Review instead.
+3. **From a computer**, choose **Project handoff → Choose folder** in the downloaded offline demo or a trusted session. Use a browser with folder selection support. The browser may describe this as an upload. This build reads the files locally. Select only the dedicated folder. For private material prefer the offline copy, since device HTTP is unencrypted.
+4. **Compare files** checks A against B using exact relative names and bytes. Folder names at the top may differ. One-sided names, including renames and case changes, appear separately. The results describe the selected snapshots. Reselect after making edits. Timestamps do not determine which version wins.
+5. Use **ZIP A** or **ZIP B** to package the corresponding folder with its name and nested structure. Extract into a new location, open it in Maschine and listen for missing samples. Computer-to-card delivery and automatic sync are future work.
+
+A project ZIP contains only supported files in that folder. The tool does not parse project contents, locate external dependencies, validate plug-ins, install software or merge changes. Limits are 100 files, 64 MiB per file and 128 MiB combined. Instrument scans additionally stop at 40 folders or 10 levels below the project directory. Instrument paths, sizes and modification times are checked again after reading. The scan is not an atomic snapshot. A same-size change under the same timestamp could escape detection.
+
 ## Optional dual-screen snapshots
 
 End any previous session first. On a trusted isolated network, enable MCP Server on the instrument and launch with `python -I -B device/launch.py --mirror`. Choose **Screen mirror** and capture once or select **Start mirror**. A frame contains both displays. Choose a 1, 2 or 5 second delay after each request. Leaving the view or hiding the tab pauses capture. Test one frame first during idle playback and stop if audio suffers.

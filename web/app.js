@@ -29,6 +29,7 @@ const favorites=new Map(),recent=new Map(),chosen=new Map();
 const filters=['All','Audio','Project','Preset','MIDI'];
 const nav={home:'All files',stars:'Favorites',recent:'Recent',live:'Screen mirror',community:'Community'};
 const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
+const projectView=handoff();
 const tilePreview=tileStudio();
 const sketch=simulated?createSketch():null;
 const deck=createPlayer(readFile,remember,skip);
@@ -60,6 +61,7 @@ function download(item){
 function updateSelected(){
  const canSave=transferable(selected);
  $('save').disabled=!canSave;
+ $('inspectProject').hidden=!selected||kind(selected)!=='Project';
  if(sketch){
  const midi=canSave&&kind(selected)==='MIDI';
  $('sendBar').hidden=!canSave||!(midi||/\.wav$/i.test(nameOf(selected)));
@@ -167,11 +169,12 @@ function page(id){
  if(id!=='studio')sketch?.stop();
  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
  document.querySelectorAll('nav button,#roots button').forEach(b=>b.removeAttribute('aria-current'));
- const active=id==='utility'?'utilities':id==='studio'?'jam':id==='displays'?'live':id==='communityPage'?'community':state.page;
+ const active=id==='handoff'?'projects':id==='utility'?'utilities':id==='studio'?'jam':id==='displays'?'live':id==='communityPage'?'community':state.page;
  $(active)?.setAttribute('aria-current','page');
  if(id==='library'&&state.path.length){
   const i=roots.findIndex(r=>r.path[0]===state.path[0]);$('roots').children[i]?.setAttribute('aria-current','page')
  }
+ if(id!=='library')window.scrollTo(0,0);
  if(id==='utility')tilePreview.enter();
  if(id==='displays')mirror.enter()
 }
@@ -220,7 +223,7 @@ function browse(path=[],q='',page='home',history='push'){
 }
 function shutdown(){
  ended=true;key='';
- $('transfers').close();$('transferList').replaceChildren();deadline=null;mirror.clear();tilePreview.clear();sketch?.clear();deck.reset();menu(false);
+ $('transfers').close();$('transferList').replaceChildren();deadline=null;mirror.clear();projectView.clear();tilePreview.clear();sketch?.clear();deck.reset();menu(false);
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!=='closed';
  for(const id of ['rows','roots','crumbs','format','track','space','used','session','detail','title','count','favCount'])$(id).replaceChildren();
  $('usage').hidden=true;$('query').value='';$('mode').textContent='Disconnected';$('end').hidden=true;
@@ -236,6 +239,7 @@ function tick(){
 $('end').onclick=()=>{if(confirm('End this session for all connected browsers?')){mirror.pause();task('Ending session…',async()=>{await call('end');shutdown()})}};
 $('menu').onclick=()=>menu(true);$('dismiss').onclick=$('shade').onclick=()=>menu(false);
 for(const id of ['home','stars','recent'])$(id).onclick=()=>browse([],'',id);
+$('projects').onclick=()=>{if(!busy)page('handoff')};
 $('utilities').onclick=()=>{if(!busy)page('utility')};
 if(sketch){
 $('jam').onclick=()=>{if(!busy)page('studio')};

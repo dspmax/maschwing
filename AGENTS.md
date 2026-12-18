@@ -22,3 +22,9 @@ node tools/test_demo.cjs
 ```
 
 Use Python 3.11+ and Node 20+. Linux CI exercises file descriptors and symlink rejection. The Windows run skips that case.
+
+## Wi-Fi extension boundaries
+
+Work at the narrowest layer. For library views use the list and file adapter in web/app.js. For an import or export format prefer pure functions beside web/projects.js. A folder adapter returns a named root, relative path components and size for each allowed item. Read the requested bytes on demand. Preserve original paths, report conflicts and place adapter tests in tools/test_demo.cjs. Do not send computer file contents to the service. Keep comparison or packaging code independent of a concrete transport. Never evaluate scripts from a selected folder.
+
+For a synthetic end-to-end check, run `python -I -B tools/preview.py`, open its loopback link, search for Fixture.mxprj, choose Inspect project folder and verify that Review files lists both the mock project and Samples/Fixture.wav. The fixture is synthetic and cannot be opened in Maschine. End the session after the test.

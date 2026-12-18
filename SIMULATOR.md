@@ -4,7 +4,7 @@
 
 A musician on a laptop can search an imaginary SD card, audition an original kick through the laptop's speakers, load it onto a pad and see the assignment on a pair of simulated displays. No instrument, service account or network required.
 
-The existing [demo](web/index.html) covers search, WAV preview, download and in-memory imports. The virtual panel, pads and sound engine are proposed work. This is a workflow simulator. It does not run firmware, emulate a CPU or reproduce NI's proprietary audio engine.
+The existing [demo](web/index.html) covers search, WAV preview, download and in-memory imports. Beat sketch also supports four assigned sounds, MIDI round trips and WAV rendering. The full virtual panel is proposed work. This is a workflow simulator. It does not run firmware, emulate a CPU or reproduce NI's proprietary audio engine.
 
 ## Suggested first contribution
 
@@ -16,7 +16,7 @@ Keep the model separate from rendering. A useful first test loads the synthetic 
 
 web/app.js calls an asynchronous adapter with (operation, path, query, optionalFile). Path is an array of components, starting at a virtual music root. List returns rows with path, dir and size, plus a partial flag. File returns a Blob. Upload is exclusive to the in-memory demo. The device accepts JSON POSTs with path and q only, authenticated by a per-session header. Never supply production keys to a simulator. End closes the device session. There is no hardware control route.
 
-The Windows bridge can request a real screenshot via MCP on an authorized unit. Screen capture is a separate feature. Do not enable MCP for the simulator or check captured screens into this repository.
+The Windows bridge and the opt-in --mirror device session can request a real screenshot via MCP on an authorized unit. Screen capture is a separate feature. Do not enable MCP for the simulator or check captured screens into this repository.
 
 ## Primary references
 

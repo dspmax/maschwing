@@ -2,10 +2,16 @@
 
 **A Wi-Fi browser companion for Native Instruments Maschine+ (Maschine Plus).**
 
+## Try a beat in under a minute
+
+Open [web/index.html](web/index.html) from a downloaded copy. Choose **Low Kick** and **Use in beat**, then press **Play**. Try a half-time variation, switch on **Soft hits** and tap in a few ghost notes. Save a MIDI pattern for your DAW or bounce the loop with its sounds as a WAV. Everything in this demo runs in your browser.
+
+[Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
+
 ## Start here
 
 - **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
-- **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. No MCP or system control endpoints.
+- **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. Add `--mirror` to opt in to dual-screen snapshots via NI MCP. Leave MCP off for ordinary browsing.
 - **Windows users** can continue using the original SSH bridge below for verified downloads and experimental MCP Live View.
 
 ## Why Maschwing
@@ -22,7 +28,7 @@ The bigger idea is one place to work with your music, see what's on both display
 | Live View | Capture both screens via MCP, refresh on demand or every two seconds, optionally control playback | [Measure lag and audio impact](https://github.com/dspmax/maschwing/issues/2) |
 | Community | [Catalog format and review process](catalog/README.md) for VST plug-ins, Lua scripts and tools | [Propose a first listing](https://github.com/dspmax/maschwing/issues/3) |
 
-There is no upload, delete or extension installer in this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
+Hardware uploads, deleting files and installing extensions are outside this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
 
 ## Try it on Windows
 

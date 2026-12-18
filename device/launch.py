@@ -33,7 +33,9 @@ card=sd.stat().st_dev
 ip=os.environ["SSH_CONNECTION"].split()[2]
 require(any(ipaddress.ip_address(ip) in ipaddress.ip_network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")),"Use private IPv4 on a trusted LAN.")
 payload=json.loads(sys.stdin.buffer.readline(512000))
-require(set(payload)=={"server.py","index.html","app.js","demo.js","style.css"},"Incomplete web bundle.")
+expected={"server.py","index.html","app.js","demo.js","style.css","library.js","player.js","mirror.js","midi.js","sketch.js"}
+if mirror:expected.add("capture.py")
+require(set(payload)==expected,"Incomplete web bundle.")
 roots={}
 for rel in allowed:
     folder=sd/rel
@@ -53,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="maschwing-",dir="/run") as tmp:
     for name,text in payload.items():
         (base/name).write_text(text,encoding="utf8")
         (base/name).chmod(0o644)
-    (base/"session.json").write_text(json.dumps(dict(ip=ip,hosts=hosts,roots=roots)))
+    (base/"session.json").write_text(json.dumps(dict(ip=ip,hosts=hosts,roots=roots,mirror=mirror)))
     (base/"session.json").chmod(0o644)
     (base/"secret").write_text(key)
     (base/"secret").chmod(0o600)
@@ -81,12 +83,12 @@ with tempfile.TemporaryDirectory(prefix="maschwing-",dir="/run") as tmp:
     print(json.dumps({"ip":ip,"key":key,"folders":len(roots)}))
 '''
 
-def bundle():
-    files={p:(BASE/"web"/p).read_text(encoding="utf8") for p in ("index.html","app.js","style.css","demo.js")}
+def bundle(mirror=False):
+    files={p:(BASE/"web"/p).read_text(encoding="utf8") for p in ("index.html","app.js","style.css","demo.js","library.js","player.js","mirror.js","midi.js","sketch.js")}
     files["server.py"]=(BASE/"device"/"server.py").read_text(encoding="utf8")
-    # The device bundle has no simulator or upload controls.
+    if mirror:files["capture.py"]=(BASE/"device"/"capture.py").read_text(encoding="utf8")
+    # Only the desktop demo bundles synthetic samples.
     files["demo.js"]=""
-    files["index.html"]=files["index.html"].replace('placeholder="Search the SD card by name"','placeholder="Search approved music folders"')
     return (json.dumps(files,ensure_ascii=True)+"\n").encode()
 
 def main():
@@ -94,14 +96,15 @@ def main():
     parser.add_argument("--host",default="maschine-plus.local",help="Already trusted Maschine mDNS name or private IPv4 address")
     parser.add_argument("--stop",action="store_true")
     parser.add_argument("--check",action="store_true",help="Inspect packaging offline")
+    parser.add_argument("--mirror",action="store_true",help="Include read-only screenshots. Requires MCP on trusted Wi-Fi.")
     args=parser.parse_args()
     host=args.host.lower()
     if not re.fullmatch(r"maschine-plus(?:-[1-9][0-9]{0,3})?\.local",host):
         if not any(ipaddress.IPv4Address(host) in ipaddress.ip_network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")):
             sys.exit("Expected a trusted local Maschine+ address.")
-    program="host="+repr(host)+"\nallowed="+repr(ROOTS)+"\n"+BOOT
+    program="mirror="+repr(args.mirror)+"\nhost="+repr(host)+"\nallowed="+repr(ROOTS)+"\n"+BOOT
     compile(program,"bootstrap","exec")
-    data=bundle()
+    data=bundle(args.mirror)
     if args.check:
         print("Offline bundle checked.",len(data),"bytes. No connection attempted.")
         return
@@ -113,6 +116,7 @@ def main():
         subprocess.run(cmd+["systemctl stop maschwing-web.service"],check=True)
         return
     print("Read-only web session for 30 minutes. HTTP is unencrypted. Use trusted private Wi-Fi only.")
+    if args.mirror:print("Mirror enabled. NI MCP has no password. Enable it only on a trusted LAN and turn it off after use.")
     print("Keep USB Storage off. Leave the card inserted until End session. Enter the password only at the SSH prompt.",flush=True)
     p=subprocess.run(cmd+["python3 -I -B -S -u -c "+shlex.quote(program)],input=data,stdout=subprocess.PIPE)
     if p.returncode:sys.exit("Could not confirm launch. Do not share passwords or session links.")

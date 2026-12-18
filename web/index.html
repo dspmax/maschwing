@@ -1,28 +1,136 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Maschwing · Maschine+</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101114">
+<title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
-<script src="demo.js" defer></script>
-<script src="app.js" defer></script>
+<script defer src="demo.js"></script><script defer src="library.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><script defer src="midi.js"></script><script defer src="sketch.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="brand"><i></i>Maschwing</div><span id="mode">Connecting</span><button id="end" hidden>End session</button></header>
+<aside id="rail">
+ <div class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M2 20V10M8 26V4m6 16V10m6 16V4m6 16V10" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>Maschwing<button class="icon mobile" id="dismiss" data-icon="close" title="Close navigation"></button></div>
+ <nav aria-label="Library">
+  <small>Library</small>
+  <button id="home" data-icon="files" aria-current="page">All files</button>
+  <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
+  <button id="recent" data-icon="clock">Recent</button>
+  <small>Instrument</small>
+  <button id="jam" data-icon="midi">Beat sketch</button>
+  <button id="live" data-icon="screens">Screen mirror</button>
+  <button id="community" data-icon="grid">Community</button>
+ </nav>
+ <div class="roots"><small>Music folders</small><div id="roots"></div></div>
+ <div class="storage"><div class="flex"><span data-icon="card"></span><b>SD card</b><span id="used"></span></div>
+  <progress id="usage" value="0" max="100" hidden></progress><div id="space"></div>
+ </div>
+</aside>
+<button id="shade" tabindex="-1" aria-label="Close navigation"></button>
+<div class="stage">
+<header>
+ <button id="menu" class="icon mobile" data-icon="menu" title="Navigation"></button>
+ <div class="connection"><i></i><strong id="device">Maschine+</strong><span id="mode">Connecting</span></div>
+ <div class="spacer"></div>
+ <span id="session"></span><button id="keys" class="icon" title="Keyboard shortcuts (?)" data-icon="keyboard"></button>
+ <button id="end" class="icon" data-icon="power" title="End session" hidden></button>
+</header>
 <main>
-<div class="top"><div><small>MASCHINE+ &nbsp; / &nbsp; <span id="source">SD CARD</span></small><h1 id="title">Files</h1></div>
-<button id="add" class="primary" hidden>＋ Upload WAV</button><input id="file" type="file" accept=".wav,audio/wav" hidden></div>
-<nav><button id="files" aria-current="page">Files</button><button id="live">Live View</button><button id="community">Community</button></nav>
-<p id="message" role="status"></p>
+<div id="message" role="status" hidden></div>
 <section id="library">
-<form id="search"><input id="query" type="search" placeholder="Search the SD card by name" aria-label="Search the SD card" maxlength="80"><button>Search</button></form>
-<div id="crumbs"></div>
-<div id="preview" hidden><strong id="track"></strong><audio controls id="audio"></audio></div>
-<div id="rows"></div>
-<footer><span id="count"></span><span id="space"></span></footer>
+ <div class="pathrow">
+  <div class="flex navbuttons">
+   <button id="back" class="icon" data-icon="left" title="Back" disabled></button><button id="forward" class="icon" data-icon="right" title="Forward" disabled></button>
+   <button id="refresh" class="icon" data-icon="refresh" title="Refresh"></button>
+  </div>
+  <div id="crumbs"></div>
+  <form id="search"><button class="icon" data-icon="search" title="Search all music folders"></button><input id="query" type="search" placeholder="Search all folders" aria-label="Search all music folders" maxlength="80"><kbd>/</kbd></form>
+ </div>
+ <div class="headline"><h1 id="title">All files</h1><span id="count"></span><div class="spacer"></div>
+ <button id="add" hidden data-icon="plus">Import WAV</button><input type="file" accept=".wav" multiple hidden id="file"></div>
+ <article id="deck">
+  <div class="summary flex">
+   <button id="play" class="play" data-icon="play" title="Play / pause (Space)" disabled></button>
+   <div class="filename"><strong id="track">Select a sound</strong><div id="format">Choose a file to preview or download it.</div></div>
+   <div class="spacer"></div>
+   <button id="favorite" class="icon" title="Add to favorites (F)" data-icon="star" disabled></button>
+   <button id="save" data-icon="download" disabled>Download</button>
+  </div>
+  <div id="wavearea" hidden>
+   <canvas id="wave" height="110" aria-hidden="true"></canvas>
+   <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+  </div>
+  <div id="transport" class="flex" hidden>
+   <button class="icon" id="prevTrack" data-icon="prev" title="Previous sound"></button>
+   <button class="icon" id="nextTrack" data-icon="next" title="Next sound"></button>
+   <button class="icon" id="loop" data-icon="loop" aria-pressed="false" title="Loop (L)"></button>
+   <span id="time"></span><div class="spacer"></div>
+   <label class="switch"><input type="checkbox" id="audition">Auto preview</label>
+   <button id="mute" class="icon" data-icon="volume" title="Mute"></button>
+   <input type="range" id="gain" aria-label="Volume" min="0" max="100" value="65">
+  </div>
+  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
+  <audio id="audio" preload="metadata"></audio>
+ </article>
+ <div class="tools"><div class="filters" id="filters"></div>
+  <div class="spacer"></div><button id="batch" data-icon="download" hidden>Save ZIP</button>
+  <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
+  <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
+ </div>
+ <div id="table">
+  <div class="row heading">
+   <input type="checkbox" id="all" title="Select visible files" aria-label="Select visible files">
+   <button data-by="name">Name</button><button data-by="kind">Type</button><button data-by="modified">Modified</button><button data-by="size">Size</button><span></span>
+  </div>
+  <div id="rows"></div>
+ </div>
+ <div id="empty" hidden></div>
+ <button id="more" hidden>Show more</button>
+ <footer><span id="detail"></span><span id="hint">↑ ↓ Select &nbsp; · &nbsp; Space Play &nbsp; · &nbsp; F Favorite</span></footer>
 </section>
-<section id="displays" hidden><p>Capture both displays. Use MCP only on trusted Wi-Fi and turn it off when finished. It has no password.</p><button id="capture">Refresh screens</button><img id="image" alt="Both Maschine+ screens" hidden></section>
-<section id="catalog" hidden><h2>Plug-ins &amp; scripts</h2><p>The catalog is open for proposals. Include your release, what it changes, how to remove it and which firmware you've tested.</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/dspmax/maschwing/issues/3">Join the catalog discussion ↗</a></section>
-</main></body></html>
+<section id="studio" hidden>
+ <div class="headline"><h1>Beat sketch</h1><span>Browser only</span></div>
+ <div class="groovebox">
+  <div class="flex barline"><button id="run" class="primary" data-icon="play">Play</button>
+   <label class="flex"><input id="tempo" type="number" min="40" max="240" value="172" aria-label="Tempo"> BPM</label>
+   <div class="spacer"></div><button id="revert" disabled>Undo</button><button data-groove="clear">Clear</button>
+  </div>
+  <div class="flex barline"><button data-groove="liquid">Two-step</button><button data-groove="house">House</button><button data-groove="half">Half-time</button>
+   <div class="spacer"></div><label class="switch"><input id="soft" type="checkbox">Soft hits</label></div>
+  <div id="sequencer"></div>
+  <div class="flex barline"><button id="return" data-icon="files">Pick sounds</button><div class="spacer"></div>
+   <button id="midiLoad">Import MIDI</button><input type="file" hidden id="localMidi" accept=".mid,.midi">
+   <button id="bounce" data-icon="audio">Save WAV</button>
+   <button id="midiSave" data-icon="download">Save MIDI</button></div>
+ </div>
+ <p>Tap a pad to hear it. Tap steps to change the groove. Pick a short WAV in the library and choose <b>Use in beat</b> to replace a drum.</p>
+ <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
+</section>
+<section id="displays" hidden>
+ <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span></div>
+ <div id="viewer">
+  <div id="glass"><canvas id="panel" width="960" height="272" aria-label="Left and right displays"></canvas><div id="waiting">Waiting for a frame</div></div>
+  <div class="flex controls">
+   <button id="watch" class="primary" data-icon="play">Start mirror</button>
+   <select id="rate" aria-label="Refresh interval"><option value="1000">1 second</option><option value="2000" selected>2 seconds</option><option value="5000">5 seconds</option></select>
+   <button class="icon" id="snap" data-icon="refresh" title="Capture once"></button>
+   <div class="spacer"></div>
+   <button class="icon" id="png" data-icon="download" title="Save PNG" disabled></button>
+   <button class="icon" id="full" data-icon="expand" title="Full screen"></button>
+  </div>
+  <div id="stats" role="status"></div>
+ </div>
+ <p id="mirrorInfo"></p>
+</section>
+<section id="communityPage" hidden>
+ <div class="headline"><h1>Community</h1></div>
+ <div class="cards">
+  <article><span data-icon="grid"></span><h2>Plug-ins &amp; scripts</h2><p>Propose an instrument, effect or script. Include compatibility, known issues and removal steps.</p><a href="https://github.com/dspmax/maschwing/issues/3" target="_blank" rel="noreferrer">Catalog proposals ↗</a></article>
+  <article><span data-icon="screens"></span><h2>Test the mirror</h2><p>Share the firmware, browser, approximate delay and any audio interruptions. Leave out private links and screenshots.</p><a href="https://github.com/dspmax/maschwing/issues/2" target="_blank" rel="noreferrer">Report a test ↗</a></article>
+  <article><span data-icon="files"></span><h2>Contribute</h2><p>Try the synthetic library, suggest a workflow or help with transfer tests. No hardware needed for the demo.</p><a href="https://github.com/dspmax/maschwing" target="_blank" rel="noreferrer">Open GitHub ↗</a></article>
+ </div>
+</section>
+<section id="closed" hidden><h1>Session closed</h1><p>Open a new private link from the launcher to reconnect.</p></section>
+</main></div>
+<dialog id="shortcuts"><form method="dialog"><button class="icon" data-icon="close" title="Close"></button><h2>Keyboard shortcuts</h2>
+<p><kbd>/</kbd> Search all folders</p><p><kbd>↑</kbd> <kbd>↓</kbd> Select a row</p><p><kbd>Enter</kbd> Open folder or preview</p><p><kbd>Space</kbd> Play or pause</p><p><kbd>L</kbd> Loop</p><p><kbd>F</kbd> Toggle favorite</p><p><kbd>Backspace</kbd> Up a folder</p><p><kbd>Esc</kbd> Clear selection or search</p></form></dialog>
+</body></html>

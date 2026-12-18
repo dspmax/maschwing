@@ -1,4 +1,8 @@
 """Synthetic Linux card and HTTP checks. No hardware or local network access."""
+import base64
+import io
+from types import SimpleNamespace
+from unittest.mock import patch
 import http.client
 import json
 import os
@@ -41,6 +45,49 @@ class Tests(unittest.TestCase):
             self.assertNotIn("Resources",name)
             self.assertNotIn("VST",name)
 
+        mirror=json.loads(launch["bundle"](True))
+        self.assertEqual(set(mirror),set(b)|{"capture.py"})
+        self.assertNotIn("capture.py",b)
+        self.assertLess(len(launch["bundle"](True)),512000)
+
+    def test_capture(self):
+        capture=runpy.run_path(str(HERE/"capture.py"))
+        image=runpy.run_path(str(HERE.parent/"tools"/"preview.py"))["Pattern"]().frame()
+        events=[]
+        class Response(io.BytesIO):
+            status=200
+            def getheader(self,k,default=None):
+                return {"Content-Type":self.kind,"Mcp-Session-Id":"test-session"}.get(k,default)
+        class Connection:
+            def __init__(self,host,port,timeout):
+                self.target=host,port
+            def request(self,method,path,body=None,headers=None):
+                self.req=json.loads(body) if body else {}
+                events.append((self.target,method,path,self.req,headers))
+            def getresponse(self):
+                req=self.req
+                init=req.get("method")=="initialize"
+                result={"protocolVersion":"2025-03-26"} if init else {"content":[
+                    {"type":"image","mimeType":"image/png","data":base64.b64encode(image).decode()}]}
+                raw=json.dumps({"jsonrpc":"2.0","id":req.get("id"),"result":result}).encode()
+                r=Response(raw if init else b"event: message\ndata: "+raw+b"\n\n")
+                r.kind="application/json" if init else "text/event-stream"
+                return r
+            def close(self):pass
+        with patch("http.client.HTTPConnection",Connection):
+            cam=capture["Capture"]()
+            self.assertEqual(cam.frame(),image)
+            self.assertEqual(cam.frame(),image)
+            self.assertEqual(len(events),3)
+            self.assertTrue(all(e[0]==("127.0.0.1",3009) and e[2]=="/mcp" for e in events))
+            self.assertEqual(events[2][3]["params"],{"name":"get_hardware_screenshot","arguments":{}})
+            self.assertEqual(events[2][4]["Mcp-Session-Id"],"test-session")
+            image=b"not a display"
+            cam.next_capture=0
+            self.assertIsNone(cam.frame())
+            self.assertEqual(events[-1][1],"DELETE")
+            self.assertFalse(cam.ready)
+
     def test_names(self):
         for bad in ["","..",".ssh","/etc","a/b","X:\\","a\x00b","a.","custom","BUILT-IN","VST","NI Resources","a\nb"]:
             self.assertFalse(srv["safe"](bad),bad)
@@ -80,6 +127,13 @@ class Tests(unittest.TestCase):
             self.assertEqual(send("/file",path=["Samples","..","External.wav"])[0],400)
             if os.name=="posix":
                 self.assertEqual(send("/file",path=["Samples","Bass","Dub.wav"]),(200,b"fixture"))
+            server.camera=SimpleNamespace(frame=lambda:b"frame")
+            self.assertEqual(send("/screen"),(200,b"frame"))
+            self.assertEqual(send("/screen",path=["anything"])[0],400)
+            self.assertEqual(send("/screen",**{"X-Maschwing":"bad"})[0],403)
+            self.assertEqual(send("/mcp")[0],404)
+            server.camera.frame=lambda:None
+            self.assertEqual(send("/screen")[0],503)
             self.assertEqual(send("/end")[0],200)
             self.assertTrue(server.done)
 

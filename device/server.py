@@ -1,4 +1,4 @@
-"""Read-only file service. No SSH, commands, MCP, write methods or static file fallback."""
+"""Read-only file service. No SSH, commands, arbitrary RPC, write methods or static file fallback."""
 import contextlib
 import hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -14,7 +14,9 @@ PORT = 8765
 MAX = 64 * 1024 * 1024
 TYPES = frozenset("wav aif aiff flac mp3 ogg mid midi mxprj mxgrp mxsnd mxfx mxinst mxpreset mxkit mxpat mxscene nksf nksfx mprj mgrp msnd".split())
 ASSETS = {"index.html":"text/html; charset=utf-8", "app.js":"text/javascript; charset=utf-8",
-          "demo.js":"text/javascript; charset=utf-8", "style.css":"text/css; charset=utf-8"}
+          "demo.js":"text/javascript; charset=utf-8", "library.js":"text/javascript; charset=utf-8",
+          "midi.js":"text/javascript; charset=utf-8", "sketch.js":"text/javascript; charset=utf-8",
+          "mirror.js":"text/javascript; charset=utf-8", "player.js":"text/javascript; charset=utf-8", "style.css":"text/css; charset=utf-8"}
 BLOCKED = {"maschine resources","custom","built-in","ni resources","vst","vst3","plugins","firmware","system","native instruments"}
 
 def local(ip):
@@ -72,10 +74,10 @@ class Library:
         remaining=80000
         end=time.monotonic()+8
         class Limit(Exception):pass
-        def add(p,d,n):
+        def add(p,d,n,modified=None):
             if not q or q in p[-1].casefold():
                 if len(rows)>=(250 if q else 2500):raise Limit()
-                rows.append({"path":p,"dir":d,"size":n})
+                rows.append({"path":p,"dir":d,"size":n,"modified":modified})
         def walk(p):
             nonlocal remaining,partial
             if len(p)>32:
@@ -95,10 +97,10 @@ class Library:
                             if len(sub)>32:
                                 partial=True
                                 continue
-                            add(sub,True,0)
+                            add(sub,True,0,int(s.st_mtime))
                             if q:walk(sub)
                         elif stat.S_ISREG(s.st_mode) and music(entry.name):
-                            add(sub,False,s.st_size)
+                            add(sub,False,s.st_size,int(s.st_mtime))
                     except OSError:partial=True
         try:
             if path:walk(path)
@@ -108,7 +110,11 @@ class Library:
                     if q:walk([label])
         except Limit:partial=True
         rows.sort(key=lambda r:(not r["dir"],r["path"][-1].casefold()))
-        return {"rows":rows,"partial":partial,"upload":False}
+        result={"rows":rows,"partial":partial,"upload":False}
+        if self.roots and hasattr(os,'statvfs'):
+            v=os.statvfs(next(iter(self.roots.values())))
+            result.update(free=v.f_bavail*v.f_frsize,total=v.f_blocks*v.f_frsize)
+        return result
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -120,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         for k,v in {"Content-Type":kind,"Content-Length":str(n),"Cache-Control":"no-store",
             "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",
             "Cross-Origin-Resource-Policy":"same-origin",
-            "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}.items():
+            "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src blob:; img-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}.items():
             self.send_header(k,v)
         self.end_headers()
     def reply(self,body=b"Unavailable",kind="text/plain",code=200):
@@ -139,18 +145,28 @@ class Handler(BaseHTTPRequestHandler):
             len(h.get_all("Content-Length",[]))!=1 or
             not hmac.compare_digest(h.get("X-Maschwing","").encode(),self.server.key)):
             return self.reply(b"Open the original private link.",code=403)
-        if self.path not in ("/list","/file","/end"):return self.reply(code=404)
+        camera=getattr(self.server,"camera",None)
+        if self.path not in ("/list","/file","/end") and not (self.path=="/screen" and camera):
+            return self.reply(code=404)
         started=False
         try:
             n=int(h["Content-Length"])
             require(0<n<=16384)
             data=json.loads(self.rfile.read(n))
             require(type(data) is dict and set(data)=={"path","q"})
+            if self.path=="/screen":
+                require(data=={"path":[],"q":""})
+                png=camera.frame()
+                if not png:
+                    return self.reply(b"No frame received. Check MCP Server on Maschine+ and retry.",code=503)
+                return self.reply(png,"image/png")
             if self.path=="/end":
                 self.server.done=True
                 return self.reply(b"{}","application/json")
             if self.path=="/list":
                 result=self.server.library.listing(data["path"],data["q"])
+                result["mirror"]=camera is not None
+                result["remaining"]=max(0,int(getattr(self.server,"until",0)-time.monotonic()))
                 return self.reply(json.dumps(result).encode(),"application/json")
             with self.server.library.read(data["path"]) as (stream,left):
                 started=True
@@ -179,14 +195,24 @@ def start():
         require(os.statvfs(path).f_flag & os.ST_RDONLY)
         with os.scandir(path):pass
     with Server((cfg["ip"],PORT),Handler) as srv:
+        srv.camera=None
+        if cfg.get("mirror") is True:
+            import importlib.util
+            spec=importlib.util.spec_from_file_location("capture",base/"capture.py")
+            module=importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            srv.camera=module.Capture()
         srv.key=key
         srv.hosts={host+":"+str(PORT) for host in cfg["hosts"]}
         srv.assets={"/"+p:((base/p).read_bytes(),kind) for p,kind in ASSETS.items()}
         srv.library=Library(roots)
         srv.done=False
         srv.timeout=1
-        until=time.monotonic()+1800
-        while not srv.done and time.monotonic()<until:srv.handle_request()
+        srv.until=time.monotonic()+1800
+        try:
+            while not srv.done and time.monotonic()<srv.until:srv.handle_request()
+        finally:
+            if srv.camera:srv.camera.close()
 
 if __name__=="__main__":
     start()

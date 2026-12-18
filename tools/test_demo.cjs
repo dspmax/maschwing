@@ -1,45 +1,56 @@
-const assert=require('node:assert/strict');
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const load=name=>fs.readFileSync(path.join(__dirname,'..','web',name),'utf8');
-const html=load('index.html');
-const nodes=new Map();
-class Element {
- constructor(){this.children=[];this.value='';this.hidden=false;this.disabled=false}
- append(...items){this.children.push(...items)}
- replaceChildren(...items){this.children=items}
- pause(){} removeAttribute(){} setAttribute(){}
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {spawnSync}=require('node:child_process');
+const read=f=>fs.readFileSync(__dirname+'/../web/'+f,'utf8');
+const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(ids.length,new Set(ids).size);
+const env=vm.createContext({Blob,TextEncoder,console});
+for(const [,f] of html.matchAll(/<script defer src="(.+?)"><\/script>/g)){
+ const src=read(f);
+ for(const [,id] of src.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(id),id+' missing');
+ const script=new vm.Script(src,{filename:f});
+ if(f!=='app.js')script.runInContext(env)
 }
-for(const [,id] of html.matchAll(/id="([^"]+)"/g)){
- assert(!nodes.has(id));nodes.set(id,new Element())
-}
-const doc={getElementById(id){assert(nodes.has(id),id);return nodes.get(id)},
- createElement:()=>new Element(),createTextNode:s=>s,querySelectorAll:()=>[]};
-const ctx=vm.createContext({document:doc,location:{protocol:'file:',hash:''},Blob});
-const simulate=vm.runInContext(load('demo.js')+'\ndemoCard()',ctx);
+const {renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrumMidi}=env;
 (async()=>{
- const found=(await simulate('list',[],'kick')).rows;
- assert.equal(found.length,1);
- const blob=await simulate('file',found[0].path);
- assert.equal(await blob.slice(0,4).text(),'RIFF');
- await simulate('upload',[],'',{name:'Bass.wav',size:64});
- await assert.rejects(simulate('upload',[],'',{name:'bass.WAV',size:64}));
- vm.runInContext(load('app.js'),ctx);
- await new Promise(resolve=>setImmediate(resolve));
- assert.equal(nodes.get('mode').textContent,'Offline demo');
- assert.equal(nodes.get('rows').children.length,3);
- await vm.runInContext("browse([],'kick')",ctx);
- assert.equal(nodes.get('rows').children.length,1);
- // The server replaces demo.js with an empty file. No simulated data on the device.
- let route;
- const hardware=vm.createContext({document:doc,location:{protocol:'http:',hash:'#temporary',pathname:'/'},
-   history:{replaceState(){}},fetch:async(url,options)=>{
-    route=url;assert.equal(options.headers['X-Maschwing'],'temporary');
-    return {ok:true,json:async()=>({rows:[],partial:false,upload:false})}
-   }});
- vm.runInContext(load('app.js'),hardware);
- await new Promise(resolve=>setImmediate(resolve));
- assert.equal(route,'/list');
- assert.equal(nodes.get('mode').textContent,'Read only');
- assert(nodes.get('add').hidden && nodes.get('live').hidden);
- console.log('Offline WAV, search, duplicate names and read-only device view passed.');
-})().catch(error=>{console.error(error);process.exitCode=1});
+ const sim=demoCard(),root=await sim('list');
+ assert.equal(root.rows.length,4);
+ assert.equal((await sim('list',['Night Drive'])).rows.length,12);
+ const kicks=(await sim('list',[],'kICk')).rows;
+ assert.equal(kicks.length,3);
+ assert.equal(sorted(kicks,'Audio','name',1)[0].path.at(-1),'02  Low Kick.wav');
+ assert.equal(kind({path:['bass.mxprj']}),'Project');
+ const midi=(await sim('list',['MIDI'])).rows[0];assert.equal(kind(midi),'MIDI');
+ assert.equal(readDrumMidi(await (await sim('file',midi.path)).arrayBuffer()).hits,1);
+ const readItem=r=>sim('file',r.path);
+ const data=await (await readItem(kicks[0])).arrayBuffer();
+ const info=waveData(data);assert.equal(info.rate,44100);assert.ok(info.peaks.some(x=>x>.2));
+ assert.equal(waveData(data.slice(0,65)),null);
+ const file=new Blob([data]);file.name='New.wav';
+ await sim('upload',[],'',file);await assert.rejects(sim('upload',[],'',file),/exists/);
+ const out=await zipFiles([...kicks,kicks[0]],readItem,()=>{});
+ const verify=spawnSync(process.platform==='win32'?'python':'python3',['-I','-B','-c',
+ "import io,zipfile,sys;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None and len(set(z.namelist()))==4 and z.read(z.namelist()[0])==z.read(z.namelist()[3])"],
+ {input:Buffer.from(await out.arrayBuffer())});
+ assert.equal(verify.status,0,verify.stderr?.toString());
+ await assert.rejects(zipFiles(Array(101).fill(kicks[0]),readItem,()=>{}),/100/);
+ await assert.rejects(zipFiles([{...kicks[0],size:1}],readItem,()=>{}),/changed/);
+ for(const name of ['liquid','half','house']){
+  for(const tempo of [40,120,172,240]){
+   const bar=groove(name),bytes=drumMidi(bar,tempo),parsed=readDrumMidi(bytes.buffer);
+   assert.deepEqual(parsed.bar,bar);assert.equal(parsed.bpm,tempo);assert.equal(parsed.skipped,0);
+   assert.throws(()=>readDrumMidi(bytes.slice(0,-3).buffer))
+  }
+ }
+ const wrap=groove('empty');wrap[0][15]=127;
+ const mono=new Float32Array(8000);mono[4000]=.5;
+ const rendered=await renderBar(wrap,120,Array(4).fill({getChannelData:()=>mono,numberOfChannels:1}),32000).arrayBuffer();
+ assert.equal(waveData(rendered).duration,2);assert.equal(waveData(rendered).channels,2);
+ assert.ok(new DataView(rendered).getInt16(44,true)>0);
+ const bad=drumMidi(groove('half'),98);bad[12]=255;assert.throws(()=>readDrumMidi(bad.buffer));
+ const running=Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,2,0,96,77,84,114,107,0,0,0,4,0,255,47,0,
+  77,84,114,107,0,0,0,14,0,153,36,64,25,38,100,24,67,100,0,255,47,0]);
+ const result=readDrumMidi(running.buffer);
+ assert.equal(result.hits,2);assert.equal(result.skipped,1);assert.equal(result.rounded,1);
+ console.log('Browser checks passed: UI, search, WAV, offline import, ZIP CRC, MIDI round-trip and invalid input.')
+})().catch(e=>{console.error(e);process.exitCode=1});

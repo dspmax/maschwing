@@ -14,7 +14,7 @@ I wanted to grab a sample from my Maschine+ without pulling the SD card or going
 
 The bigger idea is one place to work with your music, see what's on both displays and find extensions that other musicians have actually tried. If three people want a better sample browser, let's give them a shared one to improve.
 
-**Experimental Windows prototype.** A user has confirmed SD browsing and a download from a physical Maschine+. The separate device-hosted service needs its own hardware tests. Keep a backup of your music.
+**Hardware testing has started.** A tester confirmed browsing and a file download on a physical Maschine+ using both the Windows bridge and the separate [device-hosted browser](device/README.md#hardware-test). Keep a backup of your music.
 
 | Area | In this prototype | Next |
 | --- | --- | --- |

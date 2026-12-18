@@ -17,6 +17,12 @@ Enter the SSH password only at the terminal prompt. The launcher prints the comp
 
 Select **End session** to stop the web service for all browsers. Closing a tab leaves it running until the 30-minute timeout. To stop it via SSH, run `python -I -B device/launch.py --stop` with the same host option. Turn SSH off when finished.
 
+## Hardware test
+
+On December 18, 2026, a tester reported that the service started on one physical Maschine+, the browser displayed music folders and one file downloaded successfully. The report did not include a checksum comparison. Tested build [daaa312](https://github.com/dspmax/maschwing/commit/daaa312f3584353d1add6c0117c23b8972c14126).
+
+To extend coverage, try searching for a known WAV in a nested folder and previewing it from the results. After selecting **End session**, check that the original private link no longer opens the library. Report the browser and firmware version without sharing the link, network addresses or file names.
+
 ## Limits
 
 - Only named music folders in launch.py are mapped into the browser. The SD root, Custom Resources, plug-in directories and OS are outside the interface. Files are filtered by extension, not inspected for ownership. Keep sensitive material out of shared folders.

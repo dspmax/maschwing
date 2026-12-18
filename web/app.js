@@ -6,9 +6,11 @@ for(const node of document.querySelectorAll('[data-icon]')){
 const simulated=typeof demoCard==='function';
 let key=location.hash.slice(1);
 if(!simulated&&key)history.replaceState(null,'',location.pathname);
-const call=simulated?demoCard():async(op,path=[],q='')=>{
+const call=simulated?demoCard():async(op,path=[],q='',unused,signal)=>{
  if(!['list','file','end','screen'].includes(op))throw Error('Read-only session.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),op==='file'?120000:20000);
+ const cancel=()=>controller.abort();
+ if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
  try{
   const res=await fetch('/'+op,{method:'POST',headers:{'X-Maschwing':key,'Content-Type':'application/json'},
    body:JSON.stringify({path,q}),cache:'no-store',redirect:'error',signal:controller.signal});
@@ -18,7 +20,7 @@ const call=simulated?demoCard():async(op,path=[],q='')=>{
   if(e.name==='AbortError')throw Error('Request timed out. Try again or restart the session.');
   if(e instanceof TypeError)throw Error('Connection lost. Check the unit or open a new private link.');
   throw e
- }finally{clearTimeout(timer)}
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
 };
 const state={page:'home',path:[],q:'',filter:'All',by:'name',order:1};
 let rows=[],visible=[],selected=null,limit=100,partial=false,busy=false,ended=false,screen='library',deadline;
@@ -27,6 +29,7 @@ const favorites=new Map(),recent=new Map(),chosen=new Map();
 const filters=['All','Audio','Project','Preset','MIDI'];
 const nav={home:'All files',stars:'Favorites',recent:'Recent',live:'Screen mirror',community:'Community'};
 const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
+const tilePreview=tileStudio();
 const sketch=createSketch();
 const deck=createPlayer(readFile,remember,skip);
 const mirror=createMirror(simulated,call,()=>selected&&nameOf(selected));
@@ -35,9 +38,9 @@ function remember(r){
  recent.delete(idOf(r));recent.set(idOf(r),r);
  if(recent.size>75)recent.delete(recent.keys().next().value)
 }
-async function readFile(item){
+async function readFile(item,signal){
  if(!transferable(item))throw Error('Choose a non-empty file up to 64 MiB.');
- const blob=deck.cached(item)||await call('file',item.path);
+ const blob=await call('file',item.path,'',undefined,signal);
  if(ended)throw Error('Session ended.');
  if(blob.size!==item.size)throw Error('File size changed. Refresh before downloading.');
  return blob
@@ -157,16 +160,17 @@ function paint(){
 }
 function menu(open){document.body.classList.toggle('open',open)}
 function page(id){
- menu(false);screen=id;mirror.pause();notice();
+ menu(false);screen=id;mirror.pause();tilePreview.pause();notice();
  if(id!=='library')deck.pause();
  if(id!=='studio')sketch.stop();
  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
  document.querySelectorAll('nav button,#roots button').forEach(b=>b.removeAttribute('aria-current'));
- const active=id==='studio'?'jam':id==='displays'?'live':id==='communityPage'?'community':state.page;
+ const active=id==='utility'?'utilities':id==='studio'?'jam':id==='displays'?'live':id==='communityPage'?'community':state.page;
  $(active)?.setAttribute('aria-current','page');
  if(id==='library'&&state.path.length){
   const i=roots.findIndex(r=>r.path[0]===state.path[0]);$('roots').children[i]?.setAttribute('aria-current','page')
  }
+ if(id==='utility')tilePreview.enter();
  if(id==='displays')mirror.enter()
 }
 function updateRoots(result){
@@ -213,7 +217,7 @@ function browse(path=[],q='',page='home',history='push'){
  return navigate(next,history)
 }
 function shutdown(){
- ended=true;key='';deadline=null;mirror.clear();sketch.clear();deck.reset();menu(false);
+ ended=true;key='';deadline=null;mirror.clear();tilePreview.clear();sketch.clear();deck.reset();menu(false);
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!=='closed';
  for(const id of ['rows','roots','crumbs','format','track','space','used','session','detail','title','count','favCount'])$(id).replaceChildren();
  $('usage').hidden=true;$('query').value='';$('mode').textContent='Disconnected';$('end').hidden=true;
@@ -229,6 +233,7 @@ function tick(){
 $('end').onclick=()=>{if(confirm('End this session for all connected browsers?')){mirror.pause();task('Ending session…',async()=>{await call('end');shutdown()})}};
 $('menu').onclick=()=>menu(true);$('dismiss').onclick=$('shade').onclick=()=>menu(false);
 for(const id of ['home','stars','recent'])$(id).onclick=()=>browse([],'',id);
+$('utilities').onclick=()=>{if(!busy)page('utility')};
 $('jam').onclick=()=>{if(!busy)page('studio')};
 $('return').onclick=()=>{page('library');window.scrollTo(0,0)};
 $('toBar').onclick=()=>task('Loading into the browser…',async()=>{
@@ -239,7 +244,7 @@ $('toBar').onclick=()=>task('Loading into the browser…',async()=>{
   const blob=await readFile(item);
   page('studio');await sketch.load(blob)
  }else{
-  await sketch.assign(item,$('lane').selectedIndex,readFile);
+  await sketch.assign(item,$('lane').selectedIndex,r=>deck.cached(r)||readFile(r));
   if(!ended)page('studio')
  }
 });

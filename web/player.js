@@ -35,7 +35,7 @@ function waveData(buffer){
 function clock(s){s=Number.isFinite(s)?Math.max(0,s):0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(s*10)%10}
 function createPlayer(read,remember,skip){
  const audio=$('audio'),wave=$('wave'),ctx=wave.getContext('2d');
- let active=null,url,request=0,profile=null,source=null,raf;
+ let pending,lastPaint=0,active=null,url,request=0,profile=null,source=null,raf;
  audio.volume=.65;
  function paint(){
   const w=wave.clientWidth,h=wave.clientHeight;
@@ -62,8 +62,14 @@ function createPlayer(read,remember,skip){
   ctx.fillStyle='#fff2e4';ctx.fillRect(Math.round((w-1)*ratio),0,1,h);
   ctx.fillRect(Math.round((w-1)*ratio)-2,0,5,5)
  }
- function animate(){cancelAnimationFrame(raf);paint();if(!audio.paused)raf=requestAnimationFrame(animate)}
+ function animate(now=0){
+  cancelAnimationFrame(raf);
+  if(!now||now-lastPaint>=33||audio.paused){paint();lastPaint=now}
+  if(!audio.paused&&!document.hidden)raf=requestAnimationFrame(animate)
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&active)animate()})
  function reset(){
+  pending?.abort();pending=null;
   request++;audio.pause();audio.removeAttribute('src');audio.load();
   if(url)URL.revokeObjectURL(url);
   url=null;source=null;profile=null;active=null;cancelAnimationFrame(raf);
@@ -82,7 +88,12 @@ function createPlayer(read,remember,skip){
   if(!playable(item))return;
   $('format').textContent=label+'  ·  Loading…';
   try{
-   const blob=await read(item);
+   // Coalesce rapid keyboard navigation before requesting audio from the card.
+   const controller=new AbortController();pending=controller;
+   await new Promise(resolve=>setTimeout(resolve,120));
+   if(request!==stamp)return;
+   const blob=await read(item,controller.signal);
+   if(request===stamp)pending=null;
    if(request!==stamp)return;
    if(blob.size<=32*1024*1024&&/\.wav$/i.test(nameOf(item))){
     const parsed=waveData(await blob.arrayBuffer());

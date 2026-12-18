@@ -6,7 +6,7 @@
 
 ## Try a beat in under a minute
 
-Open [web/index.html](web/index.html) from a downloaded copy. Choose **Low Kick** and **Use in beat**, then press **Play**. Try a half-time variation, switch on **Soft hits** and tap in a few ghost notes. Save a MIDI pattern for your DAW or bounce the loop with its sounds as a WAV. Everything in this demo runs in your browser.
+Open [web/index.html](web/index.html) from a downloaded copy. Choose **Low Kick** and **Use in beat**, then press **Play**. Tap a pad and open **Shape a sound** to adjust pitch, decay, tone or level. Try a half-time variation, switch on **Soft hits** and tap in a few ghost notes. Save a MIDI pattern for your DAW or bounce the loop with its sounds as a WAV. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays. Everything in this demo runs in your browser.
 
 [Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
 

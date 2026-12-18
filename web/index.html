@@ -5,7 +5,7 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
-<script defer src="player.js"></script><script defer src="mirror.js"></script><script defer src="midi.js"></script><script defer src="sketch.js"></script><script defer src="app.js"></script>
+<script defer src="player.js"></script><script defer src="mirror.js"></script><script defer src="midi.js"></script><script defer src="sketch.js"></script><script defer src="tiles.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <aside id="rail">
@@ -18,6 +18,7 @@
   <small>Instrument</small>
   <button id="jam" data-icon="midi">Beat sketch</button>
   <button id="live" data-icon="screens">Screen mirror</button>
+  <button id="utilities" data-icon="preset">Utilities</button>
   <button id="community" data-icon="grid">Community</button>
  </nav>
  <div class="roots"><small>Music folders</small><div id="roots"></div></div>
@@ -97,13 +98,18 @@
   </div>
   <div class="flex barline"><button data-groove="liquid">Two-step</button><button data-groove="house">House</button><button data-groove="half">Half-time</button>
    <div class="spacer"></div><label class="switch"><input id="soft" type="checkbox">Soft hits</label></div>
+  <details id="shape"><summary>Shape a sound <span id="shapeName">Kick</span></summary>
+   <div class="flex barline"><select id="shapeLane" aria-label="Shape drum lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select>
+   <button id="listen">Audition</button><div class="spacer"></div><button id="dry" aria-pressed="false">Bypass</button><button id="shapeReset">Reset lane</button></div>
+   <div id="knobs"></div>
+  </details>
   <div id="sequencer"></div>
   <div class="flex barline"><button id="return" data-icon="files">Pick sounds</button><div class="spacer"></div>
    <button id="midiLoad">Import MIDI</button><input type="file" hidden id="localMidi" accept=".mid,.midi">
    <button id="bounce" data-icon="audio">Save WAV</button>
    <button id="midiSave" data-icon="download">Save MIDI</button></div>
  </div>
- <p>Tap a pad to hear it. Tap steps to change the groove. Pick a short WAV in the library and choose <b>Use in beat</b> to replace a drum.</p>
+ <p>Tap a pad to hear it. Tap steps to change the groove. Use <b>Shape a sound</b> to tune the selected pad. Pick a short WAV in the library and choose <b>Use in beat</b> to replace a drum.</p>
  <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
 </section>
 <section id="displays" hidden>
@@ -112,7 +118,7 @@
   <div id="glass"><canvas id="panel" width="960" height="272" aria-label="Left and right displays"></canvas><div id="waiting">Waiting for a frame</div></div>
   <div class="flex controls">
    <button id="watch" class="primary" data-icon="play">Start mirror</button>
-   <select id="rate" aria-label="Refresh interval"><option value="1000">1 second</option><option value="2000" selected>2 seconds</option><option value="5000">5 seconds</option></select>
+   <select id="rate" aria-label="Refresh interval"><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000" selected>5 seconds</option></select>
    <button class="icon" id="snap" data-icon="refresh" title="Capture once"></button>
    <div class="spacer"></div>
    <button class="icon" id="png" data-icon="download" title="Save PNG" disabled></button>
@@ -121,6 +127,25 @@
   <div id="stats" role="status"></div>
  </div>
  <p id="mirrorInfo"></p>
+</section>
+<section id="utility" hidden>
+ <div class="headline"><h1>Tile Drift</h1><span>Screen saver preview</span></div>
+ <article class="tiler">
+  <canvas id="tiles" width="960" height="272" aria-label="Two sliding photo puzzles"></canvas>
+  <div class="flex barline">
+   <button id="tilePlay" class="primary" data-icon="play">Play</button>
+   <button id="reshuffle" data-icon="refresh">Shuffle</button>
+   <select id="pace" aria-label="Slide speed"><option value="1300">Slow</option><option value="620" selected>Glide</option><option value="280">Quick</option></select>
+   <div class="spacer"></div><button class="icon" id="tileFull" data-icon="expand" title="Full screen"></button>
+  </div>
+  <div class="flex barline">
+   <button id="photoButton" data-icon="plus">Choose photo</button><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <button id="landscape">Restore landscape</button>
+   <div class="spacer"></div><button id="tileSave" data-icon="download">Save assets</button>
+  </div>
+ </article>
+ <p>Each display shuffles 15 tiles, then solves itself. Pick a wide photo for the two screens. The center crop stays in your browser.</p>
+ <p>Save assets exports two 480 × 272 PNGs and the moves as JSON. This preview leaves the screensaver on your instrument alone.</p>
 </section>
 <section id="communityPage" hidden>
  <div class="headline"><h1>Community</h1></div>

@@ -2,9 +2,23 @@
 
 A useful session starts with a sound and ends with something a musician can keep. One example is finding a neglected snare on the card, hearing it in a groove and taking the groove into a DAW. Keep the instrument playing while the phone handles the fiddly work.
 
+## Interaction principles
+
+Keep hands on Maschine for playing and recording. Let the companion handle finding, comparing, preparing and exporting. Keep controls with the sound they affect. Show the current instrument, selected sound and destination before a change. A phone should put the most useful touch targets in reach. A tablet should keep the relevant display and controls together. A computer should support keyboard navigation and batch work. Test a complete musical task before adding another tab.
+
+The first touch experiment is **Shape a sound** inside Beat sketch. Tap a pad to focus its four local controls. Compare with bypass, then bounce WAV to keep the changes. Tuning changes speed and pitch together. Tone is a low-pass filter. No controls are sent to hardware. This is the interaction to evaluate before adding live plug-in mappings.
+
 ## What shaped this order
 
 Musicians describe [sorting sample packs](https://community.native-instruments.com/discussion/9632/maschine-plus-project-file-management), [navigating subfolders](https://community.native-instruments.com/discussion/36250/maschine-user-samples-management), [moving patterns to a DAW](https://community.native-instruments.com/discussion/33829/how-to-export-midi-of-a-pattern-in-stand-alone-mode) and [mapping controls](https://community.native-instruments.com/discussion/9689/map-an-external-midi-controller-to-a-macro-in-maschine-plus-standalone). These examples are design inputs, not a popularity survey. Some discussions predate NativeOS 2.4.0. Reproduce each issue on current firmware before planning a workaround.
+
+## Resource budget
+
+Use the instrument for the music. The browser draws the UI and waveforms, decodes previews, renders the beat, processes photos and builds ZIPs. No cloud assets, external fonts, background indexer or periodic device status polling. Search runs on submit. A selection change cancels the previous preview request. The optional mirror starts on demand, defaults to five seconds between completed requests and pauses outside its view. The browser pauses screen animation when hidden.
+
+Keep visible focus, generous touch targets and reduced-motion behavior. References include [W3C target guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API). Check the first screen on actual touch devices before release.
+
+For a hardware comparison, record a baseline with Maschwing off and a saved, representative project playing. Repeat with the idle browser, a search, an audition, a download and optional snapshots at five seconds. Record underruns, CPU peaks, response time and service memory for each case. Stop at the first audio glitch. Keep shorter mirror intervals experimental until measurements support them.
 
 ## In the draft
 
@@ -21,6 +35,14 @@ The [device browser](device/README.md) finds files, auditions audio and collects
 | Add a plug-in | Show compatible versions, publisher, license, checksum, measured CPU and rollback steps. Start with an offline package inspector and manual installation guide. | Validate Linux x86-64 VST3 bundles on an isolated test host. Require independent hardware evidence. Keep executable installation outside the music browser. |
 
 The [NI Lab guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) describes parameter discovery and changes. The proposed touch controls use those values. A third-party plug-in's desktop graphical interface is outside this plan. See [Schwung](https://github.com/charlesvestal/schwung) for the community model that inspired this project.
+
+## Utilities that fit a music session
+
+**Tile Drift** is a browser prototype under Utilities. A local photo becomes two sliding puzzles. The asset ZIP contains numbered left and right PNGs and a JSON plan. Each side starts in row-major order with the bottom right position empty. Each zero-based slide names the tile position entering the empty space. Reverse the recorded swaps to solve, restore the missing tile and hold the image. The target for a future Lua page is to animate pre-cut tiles, wake on input and coexist with Swarm. Test registration, memory and audio continuity on a spare Custom Resources export before offering installation. This build has no device adapter for Tile Drift.
+
+**Deployment** should show a proposed change list, compatibility and required permissions before acting. Separate artwork and presets from executable packages. Use versioned staging and a restore point for each existing custom resource. Test rollback while preserving unrelated changes, including current screensavers. Keep executable delivery separate from the browser's read-only service.
+
+**Listen and sample** should start with browser playback of a direct radio stream or a musician's own source. Test format support, network interruptions, buffering and independent level control. Explore recording only with material the user can lawfully sample and permission from the source. Preview edits on local copies first. Treat a full instrument-hosted browser, video playback and access to a hardware sampling input as distinct feasibility experiments. No audio routing from a browser into Maschine has been demonstrated here.
 
 ## How to help
 

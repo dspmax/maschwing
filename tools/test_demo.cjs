@@ -11,8 +11,21 @@ for(const [,f] of html.matchAll(/<script defer src="(.+?)"><\/script>/g)){
  const script=new vm.Script(src,{filename:f});
  if(f!=='app.js')script.runInContext(env)
 }
-const {renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrumMidi}=env;
+const {shapePad,tileWalk,renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrumMidi}=env;
 (async()=>{
+ for(let seed=0;seed<100;seed++){
+  const {states,moves}=tileWalk(28,seed);
+  assert.equal(states.length,29);
+  const restored=states.at(-1).slice();
+  for(let k=27;k>=0;k--){
+   assert.equal(new Set(states[k+1]).size,16);
+   const a=states[k].indexOf(15),b=moves[k];
+   assert.equal(restored.indexOf(15),b);
+   assert.equal(Math.abs(a%4-b%4)+Math.abs((a>>2)-(b>>2)),1);
+   [restored[a],restored[b]]=[restored[b],restored[a]]
+  }
+  assert.deepEqual(restored,states[0])
+ }
  const sim=demoCard(),root=await sim('list');
  assert.equal(root.rows.length,4);
  assert.equal((await sim('list',['Night Drive'])).rows.length,12);
@@ -42,6 +55,17 @@ const {renderBar,demoCard,kind,waveData,sorted,zipFiles,groove,drumMidi,readDrum
    assert.throws(()=>readDrumMidi(bytes.slice(0,-3).buffer))
   }
  }
+ const allocate=(channels,length,sampleRate)=>{
+  const data=Array.from({length:channels},()=>new Float32Array(length));
+  return {numberOfChannels:channels,length,sampleRate,getChannelData:i=>data[i]}
+ };
+ const src=allocate(1,4800,48000);src.getChannelData(0).fill(1);
+ const patch={pitch:12,level:50,decay:100,tone:100};
+ const tuned=shapePad(src,patch,allocate);
+ assert.equal(tuned.length,2400);assert.equal(tuned.getChannelData(0)[100],.5);
+ assert.equal(shapePad(src,{...patch,bypass:true},allocate),src);
+ assert.ok(shapePad(src,{...patch,decay:1},allocate).getChannelData(0)[2200]<.01);
+ assert.ok(shapePad(src,{...patch,tone:1},allocate).getChannelData(0)[0]<.1);
  const wrap=groove('empty');wrap[0][15]=127;
  const mono=new Float32Array(8000);mono[4000]=.5;
  const rendered=await renderBar(wrap,120,Array(4).fill({getChannelData:()=>mono,numberOfChannels:1}),32000).arrayBuffer();

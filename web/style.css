@@ -122,3 +122,36 @@ p{color:var(--sub);line-height:1.6}dialog{min-width:min(370px,94vw);color:var(--
 
 #risk{padding:6px;font-size:12px;color:var(--sub);background:transparent;border:0}#safety{width:min(510px,94vw);max-height:88dvh;overflow:auto}#safety h2{margin:5px 0}#safety p:last-child{margin-bottom:0}
 @media(max-width:550px){header{gap:5px}#session{display:none}#risk{padding:4px}.connection strong{max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+.tiler{padding:clamp(10px,2vw,26px)}
+#tiles{display:block;width:100%;height:auto;background:#090b11;border-radius:6px;margin-bottom:20px;object-fit:contain}
+#tiles:fullscreen{width:100vw;height:100vh;border:0}
+#utility p{max-width:80ch}
+#tilePlay{min-width:94px}
+@media(max-height:700px){aside{overflow-y:auto}.roots{flex-shrink:0}}
+
+#shape{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+#shape summary{cursor:pointer;color:var(--sub);padding:4px 0;font-weight:600}
+#shapeName{color:var(--accent);margin-left:8px}#shape .barline{margin:10px 0;gap:6px}
+#knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#knobs label{font-weight:600;font-size:13px;display:block;background:#121417;padding:12px 10px 3px;border-radius:8px}
+#knobs input{display:block;margin:0;height:44px;width:100%;accent-color:var(--accent);touch-action:pan-y}
+#knobs output{float:right;color:var(--cool);font-size:12px}#dry[aria-pressed=true]{color:var(--accent)}
+@media(max-width:950px){#knobs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep a regular four-step pulse and a clear difference between transport and editing. */
+.groovebox,.tiler,#deck,#viewer{border-radius:9px}
+.lane .step{border-radius:4px;font-variant-numeric:tabular-nums}
+.lane .step:nth-child(4n+1){box-shadow:inset 0 3px 0 #ffffff36}
+.lane .step.now{outline:2px solid var(--fg);outline-offset:1px}
+.lane .pad,.barline button,.barline select,#knobs label{border-radius:5px}
+#tempo,#time,#stats,#session,#used,.bytes,#knobs output{font-family:Consolas,'SFMono-Regular',monospace;font-variant-numeric:tabular-nums}
+#time{font-size:12px}
+@media(pointer:coarse){
+ .row input[type=checkbox],.switch input{width:24px;height:24px;justify-self:center}
+ .barline button,.barline select,#shape summary,.controls button,.controls select,.filters button,aside nav button,#roots button,.lane .step{min-height:44px}
+ #shape summary{padding:12px 0}.actions button.icon{min-width:36px;min-height:42px}
+ .lane .pad{min-height:44px}.navbuttons .icon,.controls .icon,#transport .icon{min-height:42px;min-width:38px}
+ .lane .step{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

@@ -26,9 +26,64 @@ function renderBar(bar,bpm,buffers,rate){
  for(let i=0;i<mix.length;i++)data.setInt16(44+2*i,Math.round(32767*mix[i]/peak),true);
  return new Blob([data],{type:'audio/wav'})
 }
+// Render a changed pad once, then reuse its audio for sequencing and WAV export.
+function shapePad(src,settings,allocate){
+ const {pitch,level,tone,decay,bypass}=settings;
+ if(bypass||(!pitch&&level===100&&tone===100&&decay===100))return src;
+ const rate=src.sampleRate,ratio=2**(pitch/12);
+ const count=Math.min(Math.ceil(src.length/ratio),rate*8);
+ const dest=allocate(src.numberOfChannels,count,rate);
+ const cutoff=80*250**(tone/100);
+ const alpha=tone===100?1:1-Math.exp(-2*Math.PI*cutoff/rate);
+ const fall=decay===100?1:Math.exp(-6/(rate*(.03+4*(decay/100)**2)));
+ for(let ch=0;ch<src.numberOfChannels;ch++){
+  const a=src.getChannelData(ch),out=dest.getChannelData(ch);
+  let y=0,amp=level/100;
+  for(let i=0;i<count;i++){
+   const x=i*ratio,j=Math.floor(x),s=a[j]+((a[j+1]||0)-a[j])*(x-j);
+   y+=alpha*(s-y);out[i]=amp*y;amp*=fall
+  }
+ }
+ return dest
+}
 function createSketch(){
  const labels=['Kick','Snare','Closed hat','Open hat'],colors=['orange','gold','green','violet'];
- const cells=[],pads=[],buffers=[],playing=new Set();
+ const cells=[],pads=[],buffers=[],originals=[],playing=new Set();
+ const defaults=()=>({pitch:0,level:100,tone:100,decay:100,bypass:false});
+ const shapes=labels.map(defaults),controls=[];
+ const selectedLane=()=>$('shapeLane').selectedIndex;
+ let redraw;
+ function applyTone(i){
+  if(!originals[i])return;
+  buffers[i]=shapePad(originals[i],shapes[i],(n,len,rate)=>ctx.createBuffer(n,len,rate))
+ }
+ function updateShape(){
+  const i=selectedLane(),s=shapes[i];
+  $('shapeName').textContent=labels[i];$('dry').setAttribute('aria-pressed',String(s.bypass));
+  for(const [key,input,out,unit] of controls){
+   input.value=s[key];out.value=s[key]+unit;input.disabled=s.bypass
+  }
+ }
+ function focusLane(i){$('shapeLane').selectedIndex=i;updateShape()}
+ for(const [key,title,min,max,unit] of [['pitch','Tune',-12,12,' st'],['decay','Decay',1,100,'%'],['tone','Tone',0,100,'%'],['level','Level',0,125,'%']]){
+  const line=elem('label','',title),out=elem('output'),input=elem('input');
+  input.type='range';input.min=min;input.max=max;input.setAttribute('aria-label',title);
+  line.append(out,input);$('knobs').append(line);controls.push([key,input,out,unit]);
+  input.oninput=()=>{
+   const i=selectedLane();shapes[i][key]=+input.value;out.value=input.value+unit;
+   clearTimeout(redraw);redraw=setTimeout(()=>applyTone(i),48)
+  };
+  input.onchange=()=>{clearTimeout(redraw);applyTone(selectedLane());if(!timer)$('listen').click()}
+ }
+ $('shapeLane').onchange=updateShape;
+ $('listen').onclick=()=>run(()=>hit(selectedLane(),110,ctx.currentTime));
+ $('dry').onclick=()=>{
+  const i=selectedLane();shapes[i].bypass=!shapes[i].bypass;applyTone(i);updateShape()
+ };
+ $('shapeReset').onclick=()=>{
+  const i=selectedLane();shapes[i]=defaults();applyTone(i);updateShape()
+ };
+ updateShape();
  let bar=groove('liquid'),bpm=172,ctx,out,timer,next=0,tick=0,raf,lit=-1,marks=[],version=0;
  const history=[];
  function remember(){
@@ -57,7 +112,7 @@ function createSketch(){
      const y=i===0?Math.sin(325*t+9*(1-Math.exp(-85*t))):i===1?.7*x+.35*Math.sin(1180*t):(x-prev)*.35;
      data[n]=y*Math.exp(-[14,23,75,17][i]*t);prev=x
     }
-    buffers[i]=b
+    originals[i]=b;applyTone(i)
    }
   }
   return ctx.resume()
@@ -104,7 +159,7 @@ function createSketch(){
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  for(let i=0;i<4;i++){
-  const row=elem('div','lane '+colors[i]),pad=btn(labels[i],()=>run(()=>hit(i,108,ctx.currentTime)));
+  const row=elem('div','lane '+colors[i]),pad=btn(labels[i],()=>{focusLane(i);run(()=>hit(i,108,ctx.currentTime))});
   pad.className='pad';pad.append(elem('small','',drumNotes[i]+' · Synth'));row.append(pad);pads.push(pad);
   const line=elem('div','steps'),lane=[];
   for(let j=0;j<16;j++){
@@ -153,11 +208,11 @@ function createSketch(){
   if(!meta||meta.duration>4||meta.channels>2||meta.rate>192000)throw Error('Choose a mono or stereo PCM WAV up to four seconds long.');
   const sound=await ctx.decodeAudioData(raw);
   if(ended)return;
-  buffers[i]=sound;pads[i].lastChild.textContent=nameOf(item);pads[i].title=nameOf(item);
+  originals[i]=sound;applyTone(i);focusLane(i);pads[i].lastChild.textContent=nameOf(item);pads[i].title=nameOf(item);
   hit(i,90,ctx.currentTime)
  }
  function clear(){
-  stop();buffers.length=0;history.length=0;
+  stop();clearTimeout(redraw);originals.length=0;buffers.length=0;history.length=0;
   for(const pad of pads)pad.lastChild.textContent=pad.title='';
   if(ctx)ctx.close()
  }

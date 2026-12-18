@@ -1,0 +1,13 @@
+<dialog id="pairing" aria-labelledby="pairHeading" open>
+ <div class="pairUnit"><i aria-hidden="true"></i> STUDIO 01 <span>LOCAL DEMO</span></div>
+ <h1 id="pairHeading">Connect to Maschwing</h1>
+ <p id="pairGuide">Enter the six digits from the rehearsal terminal on this computer.</p>
+ <form id="pairForm" autocomplete="off">
+  <label for="pairDigits">Pairing code</label>
+  <input id="pairDigits" required autofocus inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" spellcheck="false">
+  <output id="pairMatch" hidden></output>
+  <p id="pairNote" role="status">The code expires two minutes after launch.</p>
+  <button id="pairGo" type="submit" class="primary">Connect</button>
+ </form>
+ <small>Read-only session · Synthetic music · No hardware connected</small>
+</dialog>

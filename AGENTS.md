@@ -1,5 +1,7 @@
 # Start here
 
+Current priority from Serge is the device-hosted remote viewer and library. Finish real project and preset workflows, measure browsing on a populated card and validate both displays before adding side projects. Sampling, looping and sequencing stay on Maschine. Move integration is parked. Treat new creative ideas as backlog unless Serge explicitly changes priorities.
+
 Maschwing is an independent browser companion for Maschine+. This repository is the complete public starting point. No home lab, SSH credentials or physical instrument are required for offline work.
 
 1. Read README.md, CONTRIBUTING.md and [the simulator brief](SIMULATOR.md). Check open issues before duplicating work.

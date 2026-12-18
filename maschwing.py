@@ -647,7 +647,7 @@ button,input{font:inherit;border:1px solid #42474b;background:#252a30;color:#f1f
 </section>
 <section id="monitor" hidden>
 <p>Both Maschine+ displays in one snapshot. Enable MCP Server only on a trusted network. It has no password. Turn it off when finished.</p>
-<div class="bar"><button id="capture">Refresh screens</button><label><input id="poll" type="checkbox"> Every 2 seconds for 2 minutes</label><span class="spacer"></span><small id="stamp"></small></div>
+<div class="bar"><button id="capture">Refresh screens</button><label><input id="poll" type="checkbox"> Every 5 seconds for 2 minutes</label><span class="spacer"></span><small id="stamp"></small></div>
 <div id="displays"><img id="screen" hidden alt="Left and right Maschine+ displays" width="960" height="272"></div>
 <div id="controls" hidden><div class="bar"><button id="play">Play</button><button id="stop">Stop</button><small>Controls playback on the hardware. Disconnect leaves playback as is.</small></div></div>
 <pre id="status"></pre>
@@ -757,7 +757,7 @@ el('poll').onchange=()=>{
  timer=setInterval(()=>{
   if(Date.now()>=deadline||document.hidden||el('monitor').hidden||ended)return pause();
   if(!busy)act('screen')
- },2000)
+ },5000)
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 el('go').onclick=()=>act('survey');

@@ -1,81 +1,95 @@
 # Maschwing
 
-Browse Maschine+ over Wi-Fi, audition sounds and take a set of files back to your computer. **Experimental build.** The device service is read-only. Uploads, installs and automatic sync are future work.
+**What if the touchscreen you wanted on Maschine+ was already in your pocket?**
 
-**[Download the source ZIP](https://github.com/dspmax/maschwing/archive/refs/heads/main.zip)** · [Make a library view](EXTENDING.md) · [Device setup](device/README.md) · [Roadmap](ROADMAP.md)
+Maschwing is a community-built Wi-Fi companion for Native Instruments Maschine+. Open it in a browser on your phone, tablet or computer. Leave the SD card in the instrument and USB Storage off.
 
-> **Experimental community software. Download and use at your own risk.** Back up your projects and samples first. Data loss, device problems and network exposure are possible. Provided as is, without warranty to the extent permitted by law. Independent of Native Instruments and inMusic. [Read the safety and liability notice](SAFETY.md) before connecting.
+**First public preview · v0.1.0-alpha.1**
 
-## First five minutes
+- [Maschwing-Start.zip](https://github.com/dspmax/maschwing/releases/download/v0.1.0-alpha.1/Maschwing-Start.zip) opens a temporary read-only session on Maschine+. Find projects, search presets and download files over Wi-Fi.
+- [Maschwing-Preview.zip](https://github.com/dspmax/maschwing/releases/download/v0.1.0-alpha.1/Maschwing-Preview.zip) runs entirely offline. Try six-digit pairing and change the look of Tile Drift on a simulated instrument. No hardware or SSH required.
 
-1. Extract the ZIP. Open **web/index.html** directly on a computer. The demo generates its own sounds. You can leave your Maschine+ off.
-2. Click **Views → Drum hits**. Preview a kick, pick a snare, check both and choose **Review**. Download a ZIP with the original library folder names.
-3. To try a community-style filter, import [liquid-drums.json](examples/views/liquid-drums.json) under **Views**. These JSON definitions filter existing results in your browser. [See the format and examples](EXTENDING.md).
-4. For a real instrument, read the [device guide](device/README.md) first. Only startup, browsing and a single file download were confirmed on the earlier hardware build. The new features still need independent testing.
+Extract the ZIP and open **START-HERE.html**. The on-device Manager and screensaver installer remain private. Screen mirroring is a separate developer experiment.
 
-## Local development
+**Our goal** is to make it easy to pick up a track wherever you left it. Imagine taking a beat from standalone to desktop, seeing which samples it needs before you leave the studio, then bringing the next version back without losing the original. We also want one place to discover the plug-ins, scripts and utilities other Maschine owners build.
 
-Run from the extracted folder with Python 3.11+ and Node.js 20+. Use `python3` where applicable. The demo itself needs only a browser.
+**When did you last reach for a USB cable or card reader?** [Tell us what you were trying to do](https://github.com/dspmax/maschwing/issues/new?title=Workflow%3A%20&body=I%20was%20trying%20to%20...%0A%0AWhat%20got%20in%20the%20way%20was%20...%0A%0AI%20wish%20I%20could%20...). A few lines about your last session are enough. Leave private links and personal files out of public issues.
 
-```sh
-python -I -B tools/dev.py check
-python -I -B tools/dev.py build
-python -I -B tools/dev.py preview
-```
+**Experimental · Read-only · NativeOS 2.4.0**  
+Save your project and back up the card first. Use a private network. [Safety and liability](SAFETY.md) · [NI's setup guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab)
 
-Build writes **build/Maschwing-Demo.html** and **build/Maschwing-Source.zip**. Preview serves test data on this computer with the device HTTP handler. Use **End session** when finished.
+## Start with your Maschine+
 
-**Licensing is pending.** We're collecting workflow ideas and test reports. Please hold code submissions and redistribution for now. [How to help](CONTRIBUTING.md).
+You need the **Maschwing-Start.zip** test kit and a Mac, Windows or Linux computer with OpenSSH. Your computer starts the session. Maschine+ hosts it. You need no desktop app or Python installation.
 
-## Find a sound and take it with you
+1. **On Maschine+** join the same trusted Wi-Fi as your computer. Press **SETTINGS → SYSTEM → ADVANCED** (Button 2). If locked, read the warning first. **Unlocking is permanent.** Enable **SSH Access** and note the password. Browsing needs no other advanced feature.
+2. **On the computer** extract the starter ZIP and open **START-HERE.html**. Follow the first-time SSH identity check. Start the launcher for your system and enter the password only at the terminal prompt.
+3. **In a browser** open the complete private link the launcher prints. Try a WAV. The same link works on a phone or tablet on your network. Choose **End session** when done and turn SSH Access off.
 
-Open [web/index.html](web/index.html) from a downloaded copy. Search for **kick**. Preview the matches and star the ones you like. Check files from different folders, choose **Review** and download a ZIP that keeps the library folders and filenames. Try **Utilities → Tile Drift** with a wide photo to preview a self-solving puzzle on both displays.
+[First-time setup and launch instructions](device/START.md) · [Projects, downloads and limitations](device/README.md)
 
-**Project handoff** compares two saved folders or one device project folder and a computer copy. It reports identical, different and one-sided files and packages a selected version with its folder structure. Follow the [handoff guide](device/README.md#project-handoff-over-wi-fi) before relying on a copy. The instrument remains read-only.
+Sessions expire after 30 minutes. Traffic uses unencrypted HTTP. Keep the link private. This prerelease uses a private link for hardware sessions. The six-digit code works in the simulation only. GitHub's **Download ZIP** contains the developer source.
 
-The device browser focuses on library utilities. The standalone sequencer remains in the offline demo under **Offline experiments**. It cannot send a pattern to a Maschine project.
+## Try it without hardware
 
-[Roadmap and contribution ideas](ROADMAP.md) · [Device quick start](device/README.md) · [Offline checks](AGENTS.md)
+[Download the source](https://github.com/dspmax/maschwing/archive/refs/tags/v0.1.0-alpha.1.zip), extract it and open **web/index.html** in your browser. The demo generates its own sounds. Choose **Views → Drum hits**, play a kick, select some sounds, then choose **Review** to download a ZIP. Demo imports stay in memory.
 
-## Which version should I use?
+## Things to try
 
-- **Contributors** can open [web/index.html](web/index.html) locally after downloading the repository. The offline demo generates its own WAV files and simulates uploads in memory. See [SIMULATOR.md](SIMULATOR.md) for the planned virtual panel and [AGENTS.md](AGENTS.md) for tests and handoff instructions.
-- **Device-hosted browser** is an [experimental read-only service](device/README.md) on port 8765. Search approved music folders, preview WAVs and download files from a phone or laptop on trusted private Wi-Fi. Requires an SSH launch. Add `--mirror` to opt in to dual-screen snapshots via NI MCP. Leave MCP off for ordinary browsing.
-- **Windows users** can continue using the original SSH bridge below for verified downloads and experimental MCP Live View.
+- **Instrument → Check now** checks shared folders one at a time without MCP. Open a folder or choose **Find in Projects** to look beyond Recent. A partial list can miss files. [Before considering a reset](SAFETY.md#if-projects-disappear-from-the-browser)
+
+- **Compare versions.** In Projects, choose **Same filename**, check the two Night Drive projects in the demo and select **Inspect two projects**. Review the folders before choosing **Compare files**. The demo files are synthetic placeholders.
+
+- **Projects** lists project files across the allowed music folders, newest first. Select a project to inspect its folder or go directly to the source folder.
+- **Presets** searches user files by name and folder. Filter by type, then choose **Same filename** to review names used in multiple folders. This compares names only.
+- **Collections** saves checked projects and presets as a private list on your computer. Reopen it to see which paths still match the scanned dates and sizes. Keep your music backups separately.
+- **Show screens** (offline demo or developer mirror mode only) keeps both displays beside the library. Capture once or start automatic refresh, which is off by default. The suggested interval is five seconds. The browser labels old snapshots after 15 seconds. The offline demo uses simulated displays.
+- **Check a copy.** Select a project and choose **Download folder ZIP**. Extract it, then choose **Check extracted folder** in the same tab. This compares the included files. Open the copy in Maschine to check external dependencies. [What a copy leaves out](SAFETY.md#if-projects-disappear-from-the-browser).
+
+
+- **Kit Prep.** Combine local WAVs and sounds checked in the library. Audition the 16 pads, move or swap sounds, and save a numbered WAV pack. In the offline demo choose **Kit Prep → Try a kit**. The ZIP contains original audio and preserves pad positions in filenames. It does not create a native Maschine group.
+- **Find sounds.** Search across allowed music folders, preview WAVs and mark favorites. Collect a set across folders, then download the originals with their folder names or a flat numbered set.
+- **Compare projects.** Compare two dedicated project folders by relative path and bytes. Package one version while retaining its folder structure. [Project handoff](device/README.md#project-handoff-over-wi-fi) explains how to check for missing samples.
+- **Screensavers.** Try Tile Drift in the offline demo or open build/Tile-Drift.html after building. Pick a panorama, adjust motion, speed and lighting, then save or reopen a preset. Personal photos stay in the preview. Save assets exports two 480 x 272 images and a move list for development. The public starter has no settings writer or screensaver installer.
+
+The current instrument service has no upload, delete or installation action. [Hardware evidence](device/README.md#hardware-test) covers an earlier build. The new starter needs testing on each computer platform with an instrument.
 
 ## Why Maschwing
 
 I wanted to grab a sample from my Maschine+ without pulling the SD card or going into USB Storage mode. After a few card repairs, even copying a single WAV felt like a gamble. That's where Maschwing started.
 
-The bigger idea is one place to work with your music, see what's on both displays and find extensions that other musicians have actually tried. If three people want a better sample browser, let's give them a shared one to improve.
+## Credits
 
-**Hardware testing has started.** A tester confirmed browsing and a file download on a physical Maschine+ using both the Windows bridge and the separate [device-hosted browser](device/README.md#hardware-test). Keep a backup of your music.
+**Created and creatively directed by Serge ([@dspmax](https://github.com/dspmax)).** Serge designs the workflows, tries them on his Maschine+ and decides what earns a place in the next build.
 
-| Area | In this prototype | Next |
-| --- | --- | --- |
-| Files | Browse exFAT folders, preview WAVs on the PC and verify individual downloads with SHA-256 | [Upload a WAV without overwriting anything](https://github.com/dspmax/maschwing/issues/1) |
-| Live View | Capture both screens via MCP, refresh on demand or every two seconds, optionally control playback | [Measure lag and audio impact](https://github.com/dspmax/maschwing/issues/2) |
-| Community | [Catalog format and review process](catalog/README.md) for VST plug-ins, Lua scripts and tools | [Propose a first listing](https://github.com/dspmax/maschwing/issues/3) |
+**Astra** is Serge’s AI development partner on the browser interface, Wi-Fi transfers and automated tests.
 
-Hardware uploads, deleting files and installing extensions are outside this build. Live View takes snapshots. It does not stream audio. A project file alone does not include its referenced samples.
+**Kiro** is helping prototype a separate project handoff tool for comparing edits made on Maschine+ and a computer. That experiment is still outside the main build.
 
-## Try it on Windows
+## For developers
 
-Use Python 3.11 or newer with the Windows OpenSSH client. The device check currently accepts **NativeOS 2.4.0** with an exFAT SD card. Leave USB Storage mode off. No extra Python packages are required.
+[Offline checks](AGENTS.md) · [Extensions](EXTENDING.md) · [Simulator](SIMULATOR.md) · [WAV inbox rehearsal](inbox/README.md) · [Roadmap](ROADMAP.md)
 
-1. Read [NI's Maschine Plus Lab guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) and the device's `/AGENTS.md`. Use a trusted private network. Enable SSH only if comfortable with root access. Verify the device's SSH key before trusting it. The app requires an existing trusted entry for `maschine-plus.local` and refuses changed keys.
-2. Download and inspect [maschwing.py](maschwing.py). From PowerShell in its folder, run the following. The first command works offline.
+For a source checkout, use Python 3.11+ and Node 20+ for offline tests. Building only the starter needs Python on the build machine. Use python3 on macOS or Linux.
 
-```powershell
-python -I -B .\maschwing.py --self-test
-python -I -B .\maschwing.py
-```
+~~~sh
+python -I -B tools/dev.py check
+python -I -B tools/dev.py build
+~~~
 
-3. Enter the device password at the SSH prompt only. A browser tab opens on your PC. Keep the full local URL private. Try a short WAV you can afford to lose. Downloads go to a new folder under `Downloads\Maschine-M01`. The limit is 64 MiB per supported file and 5,000 entries per folder.
-4. For **Live View**, turn on MCP Server on Maschine+ and select the tab. **NI's MCP server has no password. Anyone on the network can control the device while it is enabled.** Switch it off when finished. Play and Stop require launching with `--transport` and pressing a button. Check playback on the hardware if a command times out.
-5. Click **Disconnect** and disable device services you no longer need. Disconnecting does not stop playback or turn off SSH or MCP.
+Build writes the starter ZIP, an offline HTML demo and a developer source ZIP under build/. The historical Windows bridge is retained for regression testing in source only. Keep it out of the starter. Run `python -I -B tools/dev.py inbox` to try **Import WAVs** in the library with disposable local storage.
 
-The browser listens on the PC's loopback interface. One short-lived Python process runs on the device over SSH. Inspect that code offline with `--preview`. SD access is read-only in this prototype. The optional NI discoveries scan records matching documentation and exported script references under `Downloads\Maschwing\Surveys` on the PC. Keep those reports private.
+### Try pairing on one computer
+
+Run `python -I -B tools/dev.py pair` and open the printed loopback address on the same computer. The terminal stands in for the instrument. All music is synthetic.
+
+1. Enter the six digits in the browser within two minutes.
+2. Compare the labels. If they match, type the six-character label in the terminal within one minute, press Enter and choose **Open library** in the browser. Type **STOP** to cancel.
+3. Try **Instrument > Check now > Find in Projects**. Choose **End session** when done. The read-only session lasts up to 15 minutes. Restart the command to pair again.
+
+This developer test has no screen capture, MCP or LAN access. The device starter still uses the private link described above. Use `python -I -B tools/dev.py preview` to test simulated displays separately.
+
+**License pending.** Feedback and test results are welcome. Please hold code submissions and redistribution until licensing is settled.
 
 ## Join in
 

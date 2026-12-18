@@ -5,6 +5,11 @@
 <title>Maschwing · Library</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script><script defer src="library.js"></script>
+<script defer src="kit.js"></script>
+<script defer src="organizer.js"></script>
+<script defer src="health.js"></script>
+<!--demo-only--><script defer src="scenes.js"></script><!--/demo-only-->
+<script defer src="verify.js"></script>
 <script defer src="player.js"></script><script defer src="mirror.js"></script><!--demo-only--><script defer src="midi.js"></script><script defer src="sketch.js"></script><!--/demo-only--><script defer src="tiles.js"></script><script defer src="projects.js"></script><script defer src="views.js"></script><script defer src="app.js"></script>
 </head>
 <body>
@@ -13,12 +18,16 @@
  <nav aria-label="Library">
   <small>Library</small>
   <button id="home" data-icon="files" aria-current="page">All files</button>
+  <button id="songs" data-icon="grid">Projects<span id="projectCount"></span></button>
+  <button id="sounds" data-icon="preset">Presets<span id="presetCount"></span></button>
   <button id="stars" data-icon="star">Favorites<span id="favCount"></span></button>
   <button id="recent" data-icon="clock">Recent</button>
   <button id="projects" data-icon="grid">Project handoff</button>
-  <small>Instrument</small>
+  <small>Device</small>
+  <button id="instrument" data-icon="card">Instrument</button>
   <button id="live" data-icon="screens">Screen mirror</button>
-  <button id="utilities" data-icon="preset">Utilities</button>
+  <button id="kits" data-icon="grid">Kit Prep<span id="kitCount"></span></button>
+  <button id="utilities" data-icon="preset">Screensavers</button>
   <button id="community" data-icon="grid">Community</button>
   <!--demo-only--><small>Offline experiments</small><button id="jam" data-icon="midi">Beat sketch</button><!--/demo-only-->
  </nav>
@@ -39,7 +48,37 @@
 </header>
 <main>
 <div id="message" role="status" hidden></div>
+<div role="region" id="copyCheck" aria-label="Check downloaded project" hidden>
+ <div class="flex"><strong id="copyName"></strong><div class="spacer"></div>
+  <button id="checkCopy" data-icon="files">Check extracted folder</button>
+  <button id="clearCopy" class="icon" data-icon="close" title="Clear copy check"></button></div>
+ <input id="copyFolder" type="file" webkitdirectory multiple hidden>
+ <div id="copyStatus" role="status"></div>
+ <ul id="copyIssues" hidden></ul>
+</div>
+<div id="scanLine" hidden><span id="scanProgress" role="status"></span><button id="scanCancel">Cancel scan</button></div>
+<section id="health" aria-labelledby="healthTitle" hidden>
+ <div class="flex">
+  <h1 id="healthTitle">Instrument</h1><div class="spacer"></div>
+  <button class="primary" id="checkNow">Check now</button>
+ </div>
+ <p id="checkState" role="status">Check the connection, storage and top level of each music folder.</p>
+ <div id="observations">
+  <div><span>Connection</span><strong id="reply">Not checked</strong><time id="replyTime"></time></div>
+  <div><span>SD card</span><strong id="capacity">Not checked</strong><time id="capacityTime"></time></div>
+ </div>
+ <h2>Music folders</h2>
+ <p id="scope">Only shared folders are visible. This check stays at the top level.</p>
+ <div id="folderChecks"></div>
+ <div class="findHelp">
+  <h2>Can't find a project?</h2>
+  <p>A project can still be in its folder even if it’s missing from Recent. Check there first. A reset can erase the library database and activations.</p>
+  <div class="flex"><button id="findProject" data-icon="grid">Find in Projects</button><button id="readSafety">Safety guide</button></div>
+ </div>
+ <button id="resumeLibrary" data-icon="left">Return to library</button>
+</section>
 <section id="library">
+ <button id="backHealth" data-icon="left" hidden>Back to Instrument</button>
  <div class="pathrow">
   <div class="flex navbuttons">
    <button id="back" class="icon" data-icon="left" title="Back" disabled></button><button id="forward" class="icon" data-icon="right" title="Forward" disabled></button>
@@ -49,8 +88,31 @@
   <form id="search"><button class="icon" data-icon="search" title="Search all music folders"></button><input id="query" type="search" placeholder="Search all folders" aria-label="Search all music folders" maxlength="80"><kbd>/</kbd></form>
  </div>
  <div class="headline"><h1 id="title">All files</h1><span id="count"></span><div class="spacer"></div>
+ <button id="dock" data-icon="screens" aria-pressed="false" hidden>Show screens</button>
  <button id="openViews" data-icon="preset" aria-haspopup="dialog">Views</button>
  <button id="add" hidden data-icon="plus">Import WAV</button><input type="file" accept=".wav" multiple hidden id="file"></div>
+ <div id="organizer" hidden>
+  <div class="facetBar">
+   <select id="orgType" aria-label="File type"></select>
+   <select id="orgRoot" aria-label="Music folder"></select>
+   <button id="orgNames" aria-pressed="false">Same filename</button>
+   <button id="orgReset">Clear filters</button>
+   <button id="orgRefresh" data-icon="refresh">Rescan</button>
+  </div>
+  <div id="orgStatus" role="status"></div>
+  <details id="collections">
+   <summary>Collections <span id="setSummary"></span></summary>
+   <p>Check projects or presets across folders. Save a private list to reopen later on this card. Only filenames, folder paths, sizes and dates are included.</p>
+   <div class="facetBar">
+    <input type="text" id="setName" aria-label="Collection name" maxlength="48" placeholder="e.g. Friday live set">
+    <button id="setSave" data-icon="download" disabled>Save checked list</button>
+    <button id="setOpen">Open list</button><input id="setFile" type="file" accept=".json" hidden>
+   </div>
+   <div id="setReport" role="status"></div>
+   <ul id="setExceptions"></ul>
+  </details>
+  <div id="setActive" hidden><span id="setTitle"></span><button id="setCheck">Check matched files</button><button id="setClose">Show all</button></div>
+ </div>
  <article id="deck">
   <div class="summary flex">
    <button id="play" class="play" data-icon="play" title="Play / pause (Space)" disabled></button>
@@ -74,11 +136,18 @@
   </div>
 <!--demo-only-->  <div class="flex" id="sendBar" hidden><select id="lane" aria-label="Destination lane"><option>Kick</option><option>Snare</option><option>Closed hat</option><option>Open hat</option></select><button id="toBar" data-icon="midi">Use in beat</button></div>
 <!--/demo-only-->
-  <button id="inspectProject" data-icon="grid" hidden>Inspect project folder</button>
+  <div id="projectActions" hidden>
+   <div class="flex"><button id="downloadProject" class="primary" data-icon="download">Download folder ZIP</button>
+    <button id="inspectProject" data-icon="grid">Inspect project folder</button></div>
+   <small>Includes supported files and samples inside this project folder. Samples stored elsewhere are excluded.</small>
+  </div>
+  <div id="orgLocation" hidden><span id="orgPath"></span><button id="reveal" data-icon="files">Open folder</button></div>
+  <button id="kitOne" data-icon="plus" hidden>Add to kit</button>
   <audio id="audio" preload="metadata"></audio>
  </article>
  <div class="tools"><div class="filters" id="filters"></div>
-  <div class="spacer"></div><button id="batch" data-icon="download" hidden>Review</button>
+  <button id="inspectPair" data-icon="grid" hidden>Inspect two projects</button>
+  <div class="spacer"></div><button id="kitMany" hidden>Add to kit</button><button id="batch" data-icon="download" hidden>Review</button>
   <button id="clear" class="icon" title="Clear selection" data-icon="close" hidden></button>
   <button id="density" class="icon" data-icon="list" title="Toggle compact rows" aria-pressed="false"></button>
  </div>
@@ -118,9 +187,13 @@
  <p>One bar of 4/4, quantized to sixteenths. Imports notes 36, 38, 42 and 46 across all channels. Save WAV renders a one-bar audio loop. Save MIDI exports the notes and tempo. Save before closing this tab or ending your session.</p>
 </section><!--/demo-only-->
 <section id="displays" hidden>
- <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span></div>
+ <div class="headline"><h1>Screen mirror</h1><span id="signal">Paused</span><button id="undock" hidden>Hide screens</button></div>
  <div id="viewer">
   <div id="glass"><canvas id="panel" width="960" height="272" aria-label="Left and right displays"></canvas><div id="waiting">Waiting for a frame</div></div>
+  <div id="frameInfo" hidden>
+   <span>Left · <time id="leftClock"></time></span><span>Right · <time id="rightClock"></time></span>
+   <strong id="frameAge" role="status"></strong>
+  </div>
   <div class="flex controls">
    <button id="watch" class="primary" data-icon="play">Start mirror</button>
    <select id="rate" aria-label="Refresh interval"><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000" selected>5 seconds</option></select>
@@ -134,7 +207,7 @@
  <p id="mirrorInfo"></p>
 </section>
 <section id="handoff" hidden>
- <div class="headline"><h1>Project handoff</h1></div>
+ <div class="headline"><h1>Project handoff</h1><button id="backToLibrary" data-icon="left">Library</button></div>
  <p>Start with <b>Save Project with Samples</b> in Maschine. Choose one dedicated folder per version. You can package either copy or check what changed between them.</p>
  <div id="pair">
   <article>
@@ -155,28 +228,96 @@
   </article>
  </div>
  <p>Computer files are read locally in this tab. Pick only a dedicated project folder. Only supported music files are included. Up to 100 files, 64 MiB each and 128 MiB per folder. No project edits or uploads.</p>
+ <div id="compareCost"></div>
  <div class="flex barline"><button class="primary" id="compareSets" disabled>Compare files</button><strong id="diffSummary" role="status"></strong></div>
  <div id="diffRows"></div>
  <p>Comparison uses exact relative paths and file contents. A matching folder can still have missing external samples or incompatible plug-ins. Extract a ZIP into a new folder and open the copy in Maschine to check it.</p>
 </section>
+<section id="kitPrep" hidden>
+ <div class="headline"><h1>Kit Prep</h1><span id="kitInfo"></span></div>
+ <div id="kitBar">
+  <button id="kitBrowse" data-icon="files">Library</button>
+  <button id="kitLocal" data-icon="plus">Local WAVs</button>
+  <input type="file" id="kitFiles" multiple accept=".wav,audio/wav" hidden>
+  <button id="kitExample" hidden>Try a kit</button>
+  <button id="kitStop">Stop all</button>
+ </div>
+ <p id="kitStatus" role="status"></p>
+ <div id="kitLayout">
+  <div id="kitPads" role="group" aria-label="Kit pads"></div>
+  <div id="kitDetail">
+   <div class="kitMeta" id="kitSlot"></div>
+   <h2 id="kitName"></h2>
+   <div id="kitSource"></div>
+   <canvas id="kitWave" width="640" height="112" aria-hidden="true"></canvas>
+   <div id="kitFormat"></div>
+   <div id="kitActions"><button id="kitSwap">Move / swap</button><button id="kitRemove">Remove</button></div>
+   <label for="kitTitle">Pack name</label>
+   <input type="text" id="kitTitle" value="My Kit" maxlength="48" autocomplete="off">
+   <button class="primary" id="kitZip" data-icon="download">Save WAV pack</button>
+   <p id="kitCaption">Numbered WAV copies in a ZIP. No project changes or uploads.</p>
+  </div>
+ </div>
+ <button id="kitEmpty">Clear kit</button>
+</section>
 <section id="utility" hidden>
- <div class="headline"><h1>Tile Drift</h1><span>Screen saver preview</span></div>
+ <div class="headline"><h1>Tile Drift</h1><span id="driftTitle">Screensaver preview</span></div>
  <article class="tiler">
-  <canvas id="tiles" width="960" height="272" aria-label="Two sliding photo puzzles"></canvas>
+  <div id="tileStage">
+   <div id="tileTop" aria-hidden="true"></div>
+   <canvas id="tiles" width="960" height="272" aria-label="Tile Drift on two displays"></canvas>
+   <div id="tilePanel" aria-label="Simulated lights">
+    <div><span>Groups</span><div id="tileGroups" aria-hidden="true"></div></div>
+    <div><span>Pads</span><div id="tilePads" aria-hidden="true"></div></div>
+   </div>
+  </div>
+  <div id="tileLooks" role="group" aria-label="Motion style">
+   <button data-look="classic" aria-pressed="false">Classic</button>
+   <button data-look="flow" aria-pressed="false">Flow</button>
+   <button data-look="trails" aria-pressed="true">Trails</button>
+   <button data-look="dazzle" aria-pressed="false">Dazzle</button>
+  </div>
+  <p id="tileCaption">Moving tiles leave ribbons of light behind them.</p>
   <div class="flex barline">
    <button id="tilePlay" class="primary" data-icon="play">Play</button>
    <button id="reshuffle" data-icon="refresh">Shuffle</button>
    <select id="pace" aria-label="Slide speed"><option value="1300">Slow</option><option value="620" selected>Glide</option><option value="280">Quick</option></select>
+   <button id="tileLights" aria-pressed="true">Lights</button>
+   <select id="tilePalette" aria-label="Lighting palette"><option value="rainbow">Rainbow</option><option value="photo">Photo colors</option></select>
    <div class="spacer"></div><button class="icon" id="tileFull" data-icon="expand" title="Full screen"></button>
   </div>
   <div class="flex barline">
+   <!--scenes--><button id="tileLake">Afterglow</button><button id="tileMatch">Under the Lights</button><!--/scenes-->
    <button id="photoButton" data-icon="plus">Choose photo</button><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
    <button id="landscape">Restore landscape</button>
    <div class="spacer"></div><button id="tileSave" data-icon="download">Save assets</button>
   </div>
+  <div id="tileFrame" hidden>
+   <label>Zoom<input id="tileZoom" type="range" min="100" max="250" value="100"></label>
+   <label>Left / right<input id="tileX" type="range" min="0" max="100" value="50"></label>
+   <label>Up / down<input id="tileY" type="range" min="0" max="100" value="50"></label>
+   <button id="tileCenter">Reset framing</button>
+  </div>
+  <section id="driftRemote" hidden aria-label="Tile Drift settings">
+   <div class="driftRow"><div><small id="driftSource">Saved on Maschine+</small><div id="driftCurrent"></div></div>
+    <button id="driftSync" data-icon="refresh">Read saved</button></div>
+   <div class="driftRow"><div><small>Preview</small><div id="driftNext"></div></div>
+    <button id="driftRevert" hidden>Undo last apply</button></div>
+   <div class="driftRow"><label id="driftGate">Edit code <input id="driftPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 digits"></label>
+    <button class="primary" id="driftApply" disabled>Apply over Wi-Fi</button></div>
+   <p id="driftMessage" role="status"></p>
+  </section>
+  <!--demo-only--><div id="driftSettings">
+   <div class="flex barline"><strong>Maschine+ preset</strong><div class="spacer"></div>
+    <button id="driftLoad">Open preset</button><input hidden type="file" accept=".json" id="driftFile">
+    <button id="driftSave" data-icon="download">Save preset</button>
+   </div>
+   <p id="driftSummary" aria-live="polite"></p>
+   <p>Save and reopen presets on this computer. This offline preview cannot install or change a screensaver on your instrument.</p>
+  </div><!--/demo-only-->
  </article>
- <p>Each display shuffles 15 tiles, then solves itself. Pick a wide photo for the two screens. The center crop stays in your browser.</p>
- <p>Save assets exports two 480 × 272 PNGs and the moves as JSON. This preview leaves the screensaver on your instrument alone.</p>
+ <p>Pick a photo and adjust the framing to keep faces clear of the center seam. Press Play when ready. Your photo stays in this tab.</p>
+ <p>Lights simulates the pads, Groups A–H and the eight buttons above the displays. Native effects are simplified. Save assets exports two clean 480 × 272 PNGs and the classic puzzle moves to this browser.</p>
 </section>
 <section id="communityPage" hidden>
  <div class="headline"><h1>Community</h1></div>
@@ -212,6 +353,7 @@
  <p>Maschwing is an independent experiment. Native Instruments and inMusic do not sponsor or support this project. All marks belong to their owners.</p>
  <p>Use at your own risk. Save your work and verify a backup. Keep the SD card in place and USB Storage off during use. A project file alone can leave samples behind.</p>
  <p>Device sessions use unencrypted HTTP. Keep links private. Use trusted, isolated Wi-Fi. Anyone on the network can control Maschine+ while NI MCP is enabled. Switch it off after mirroring.</p>
+ <p>If the card won’t read or you see a format prompt, stop. Preserve the original and seek recovery advice. A partial search can miss files. Project ZIPs can leave out external samples and plug-ins.</p>
  <p>Provided as is. To the extent permitted by law, the authors and contributors disclaim warranties and liability for damage or loss, including lost data. Mandatory rights remain in effect. Read SAFETY.md in the project for details.</p>
  </form></dialog>
 <dialog id="shortcuts"><form method="dialog"><button class="icon" data-icon="close" title="Close"></button><h2>Keyboard shortcuts</h2>

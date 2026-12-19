@@ -11,6 +11,12 @@ The project is experimental and the code license is pending. Please use public i
 3. Choose a sound and press Play. Check two sounds and choose **Review**. Clear the view using the × beside its name. The transfer list survives a filter change.
 4. Save a view with the download icon beside its name. The JSON file contains only the view definition. Terms written into that definition are visible to anyone you share it with. Imported views last for the tab.
 
+## Make a view in the browser
+
+From **All files**, choose **Views > New view**. In the Night Drive demo, name it **Break crate**, choose **Audio**, and enter `break, kick`. Look for four matches, then choose **Use in this tab**. Open **Views** again and use the download arrow beside Break crate. Open a fresh demo, import the JSON file and check that it finds the same four sounds.
+
+The preview checks only the current list. Repeated names can belong to different recordings. The JSON includes your view name, a generated identifier and the rules you entered. It contains no matched paths or audio. Read the rules before sharing them.
+
 ## Make your own
 
 Edit a copy of the example, or generate one from the repository root. Use Python 3.11+ and Node 20+. On systems where Python is named `python3`, substitute that name in all examples.

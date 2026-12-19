@@ -9,6 +9,7 @@ for(const name of ['library','views']){
  new vm.Script(code,{filename:name+'.js'}).runInContext(ctx)
 }
 const {parse,compile,defaults}=vm.runInContext('MaschwingViews',ctx);
+const {makeView}=vm.runInContext('MaschwingViews',ctx);
 const rows=[
  {path:['A','Kick 01.WAV'],size:700},
  {path:['B','kick 01.wav'],size:720},
@@ -26,6 +27,15 @@ function checkView(file){
 }
 const example=path.join(root,'examples/views/liquid-drums.json');
 const matches=checkView(example);
+const draft={name:'Drum hunt',type:'Audio',terms:' Kick, Snare, KICK ',repeated:true};
+const created=makeView(draft,new Set(['my-drum-hunt']));
+assert.equal(created.id,'my-drum-hunt-2');
+assert.equal(JSON.stringify(created.contains),'["kick","snare"]');
+assert.equal(compile(parse(JSON.stringify(created)))(rows).length,2);
+assert.equal(compile(makeView({...draft,type:'Preset',terms:'',repeated:false},new Set()))(rows).length,1);
+assert.throws(()=>makeView({...draft,type:'',terms:'',repeated:false},new Set()));
+assert.throws(()=>makeView({...draft,terms:'<script>'},new Set()));
+assert.throws(()=>makeView({...draft,terms:Array.from({length:25},(_,i)=>i).join(',')},new Set()));
 assert.deepEqual(Array.from(matches,r=>rows.indexOf(r)),[0,1,2]);
 assert.equal(new Set(defaults.map(v=>v.id)).size,defaults.length);
 for(const v of defaults)compile(parse(JSON.stringify(v)))(rows);

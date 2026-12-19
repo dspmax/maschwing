@@ -7,13 +7,18 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import stat
 import time
 
 PORT = 8765
 MAX = 64 * 1024 * 1024
 TYPES = frozenset("wav aif aiff flac mp3 ogg mid midi mxprj mxgrp mxsnd mxfx mxinst mxpreset mxkit mxpat mxscene nksf nksfx mprj mgrp msnd".split())
+ORGANIZER = TYPES.difference("wav aif aiff flac mp3 ogg mid midi".split())
 ASSETS = {"index.html":"text/html; charset=utf-8", "app.js":"text/javascript; charset=utf-8",
+          "health.js":"text/javascript; charset=utf-8",
+          "verify.js":"text/javascript; charset=utf-8",
+          "kit.js":"text/javascript; charset=utf-8", "organizer.js":"text/javascript; charset=utf-8",
           "demo.js":"text/javascript; charset=utf-8", "library.js":"text/javascript; charset=utf-8",
           "views.js":"text/javascript; charset=utf-8", "projects.js":"text/javascript; charset=utf-8", "tiles.js":"text/javascript; charset=utf-8",
           "mirror.js":"text/javascript; charset=utf-8", "player.js":"text/javascript; charset=utf-8", "style.css":"text/css; charset=utf-8"}
@@ -38,6 +43,35 @@ def music(name):
 class Library:
     def __init__(self, roots):
         self.roots = roots
+
+    def inventory(self):
+        """Yield one step per entry. At most one open directory between requests."""
+        pending=[[label] for label in reversed(self.roots)]
+        while pending:
+            path=pending.pop()
+            try:
+                with self.directory(path) as fd, os.scandir(fd) as entries:
+                    dev=os.fstat(fd).st_dev
+                    for entry in entries:
+                        result=None
+                        try:
+                            name=entry.name
+                            if safe(name):
+                                if entry.is_dir(follow_symlinks=False):
+                                    if len(path)>=32 or len(pending)>=2048:
+                                        result=False
+                                    elif entry.stat(follow_symlinks=False).st_dev==dev:
+                                        pending.append(path+[name])
+                                elif music(name) and name.rsplit(".",1)[1].casefold() in ORGANIZER:
+                                    info=entry.stat(follow_symlinks=False)
+                                    if info.st_dev==dev and stat.S_ISREG(info.st_mode):
+                                        result=dict(path=path+[name],dir=False,size=info.st_size,modified=int(info.st_mtime))
+                        except OSError:
+                            result=False
+                        yield result
+            except OSError:
+                yield False
+            yield None
 
     @contextlib.contextmanager
     def directory(self,path):
@@ -116,9 +150,69 @@ class Library:
         rows.sort(key=lambda r:(not r["dir"],r["path"][-1].casefold()))
         result={"rows":rows,"partial":partial,"upload":False}
         if self.roots and hasattr(os,'statvfs'):
-            v=os.statvfs(next(iter(self.roots.values())))
-            result.update(free=v.f_bavail*v.f_frsize,total=v.f_blocks*v.f_frsize)
+            # Optional storage metadata must not mask a readable directory.
+            with contextlib.suppress(OSError):
+                v=os.statvfs(next(iter(self.roots.values())))
+                result.update(free=v.f_bavail*v.f_frsize,total=v.f_blocks*v.f_frsize)
         return result
+
+class Inventory:
+    """One short-lived, pull-only scan for this instrument. No card index on disk."""
+    def __init__(self,library):
+        self.library=library
+        self.steps=None
+        self.expires=0
+
+    def close(self):
+        if self.steps is not None:
+            self.steps.close()
+            self.steps=None
+
+    def expire(self):
+        if time.monotonic()>=self.expires:
+            self.close()
+
+    def page(self,cursor,cancel=False):
+        self.expire()
+        require(isinstance(cursor,str) and type(cancel) is bool)
+        if cursor=="begin":
+            require(self.steps is None and not cancel)
+            self.steps=self.library.inventory()
+            self.visited=self.found=self.volume=0
+            self.partial=False
+        else:
+            require(self.steps is not None and cursor==self.cursor)
+        if cancel:
+            self.close()
+            return {}
+        rows=[]
+        deadline=time.monotonic()+0.05
+        used=0
+        try:
+            for _ in range(1024):
+                item=next(self.steps)
+                self.visited+=1
+                if item is False:
+                    self.partial=True
+                elif item is not None:
+                    rows.append(item)
+                    self.found+=1
+                    used+=len(json.dumps(item))
+                if self.visited>=80000 or self.found>=20000 or self.volume+used>=8*1024*1024:
+                    self.partial=True
+                    self.close()
+                    break
+                if len(rows)>=128 or used>=131072 or time.monotonic()>=deadline:
+                    break
+        except StopIteration:
+            self.close()
+        except Exception:
+            self.close()
+            raise
+        self.volume+=used
+        self.cursor=secrets.token_hex(16) if self.steps is not None else None
+        self.expires=time.monotonic()+20
+        return dict(rows=rows,partial=self.partial,cursor=self.cursor,visited=self.visited)
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -130,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
         for k,v in {"Content-Type":kind,"Content-Length":str(n),"Cache-Control":"no-store",
             "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",
             "Cross-Origin-Resource-Policy":"same-origin",
-            "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src blob:; img-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}.items():
+            "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src blob:; img-src blob: data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}.items():
             self.send_header(k,v)
         self.end_headers()
     def reply(self,body=b"Unavailable",kind="text/plain",code=200):
@@ -150,13 +244,24 @@ class Handler(BaseHTTPRequestHandler):
             not hmac.compare_digest(h.get("X-Maschwing","").encode(),self.server.key)):
             return self.reply(b"Open the original private link.",code=403)
         camera=getattr(self.server,"camera",None)
-        if self.path not in ("/list","/file","/end") and not (self.path=="/screen" and camera):
+        drift=getattr(self.server,"drift",None)
+        edit=self.path=="/tile-drift" and drift is not None
+        if not edit and self.path not in ("/list","/file","/end") and not (self.path=="/screen" and camera):
             return self.reply(code=404)
         started=False
         try:
             n=int(h["Content-Length"])
             require(0<n<=16384)
+            if edit:
+                require(n<=320 and all(len(h.get_all(k,[]))==1 for k in ("Origin","Content-Type","X-Maschwing")))
+                code,body=drift(self.rfile.read(n))
+                return self.reply(body,"application/json" if code==200 else "text/plain",code)
             data=json.loads(self.rfile.read(n))
+            if self.path=="/list" and type(data) is dict and set(data)=={"scan","cancel"}:
+                if not hasattr(self.server,"inventory"):
+                    self.server.inventory=Inventory(self.server.library)
+                result=self.server.inventory.page(data["scan"],data["cancel"])
+                return self.reply(json.dumps(result).encode(),"application/json")
             require(type(data) is dict and set(data)=={"path","q"})
             if self.path=="/screen":
                 require(data=={"path":[],"q":""})
@@ -170,6 +275,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=="/list":
                 result=self.server.library.listing(data["path"],data["q"])
                 result["mirror"]=camera is not None
+                if drift is not None:result["tileDrift"]=True
                 result["remaining"]=max(0,int(getattr(self.server,"until",0)-time.monotonic()))
                 return self.reply(json.dumps(result).encode(),"application/json")
             with self.server.library.read(data["path"]) as (stream,left):
@@ -200,6 +306,10 @@ def start():
         with os.scandir(path):pass
     with Server((cfg["ip"],PORT),Handler) as srv:
         srv.camera=None
+        if cfg.get("tileDrift") is True:
+            import runpy
+            srv.drift=runpy.run_path(str(base/"drift_link.py"))["connect"](key)
+            require(srv.drift(b'{}')[0]==200)
         if cfg.get("mirror") is True:
             import importlib.util
             spec=importlib.util.spec_from_file_location("capture",base/"capture.py")
@@ -214,9 +324,13 @@ def start():
         srv.timeout=1
         srv.until=time.monotonic()+1800
         try:
-            while not srv.done and time.monotonic()<srv.until:srv.handle_request()
+            while not srv.done and time.monotonic()<srv.until:
+                srv.handle_request()
+                if hasattr(srv,"inventory"):srv.inventory.expire()
         finally:
+            if hasattr(srv,"inventory"):srv.inventory.close()
             if srv.camera:srv.camera.close()
+            if hasattr(srv,'drift'):srv.drift.close()
 
 if __name__=="__main__":
     start()

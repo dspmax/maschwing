@@ -1,0 +1,43 @@
+MASCHWING    /    Library playtest
+
+Open the library from the comparison page. In a source checkout use
+web/index.html. In the built preview use Maschwing-Library.html.
+Everything runs locally with a simulated card. No setup or connection to an
+instrument. The project names and samples are fictional. The mock projects
+cannot be opened in Maschine. Leave Changed-sample.zip zipped.
+
+MAKE A VIEW YOU WOULD USE
+
+In All files, start in Night Drive. Choose Views > New view.
+Name it Break crate, select Audio and enter break, kick
+You should see four matches. Use in this tab applies the filter.
+Open Views again. The download arrow beside Break crate saves a JSON file.
+Open a fresh copy of the demo, then Views > Import view. Choose that file
+and select Break crate. In a source checkout find the example in examples/views. Try liquid-drums.json for a five-file example.
+Only the view definition travels. Check the words you entered before sharing.
+
+TAKE TWO PROJECTS HOME
+
+Open Projects from the navigation menu. Check both Night Drive projects.
+Choose Copy project folders. Look at Projects / Live. Glass VIP shares the
+folder, so that project travels too. The other folder includes a sample.
+Download one ZIP. Choose ZIP in the same tab and pick your saved download.
+Expect four files matching that tab's last download.
+
+FIND A DAMAGED SAMPLE (BUILT PREVIEW ZIP ONLY)
+
+Open Maschwing-Verify.html separately. Choose Changed-sample.zip.
+Expect three matches and one changed WAV called Half Light. Select your
+own original download to compare. The verifier checks only the bytes listed
+in the copy's unsigned manifest. It cannot confirm all dependencies are
+present, authenticate the sender or prove a real project will open.
+
+HELP SHAPE THE NEXT VERSION
+
+What were you trying to find or copy? What did you expect to happen?
+Where did you hesitate? Include your browser and screen size. Use invented
+filenames. Keep real music, ZIPs, personal paths and session details private.
+Send feedback to the person who shared this test or open a workflow issue
+at https://github.com/dspmax/maschwing/issues
+
+Independent experimental project. License pending. Feedback only for now.

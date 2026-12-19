@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Maschwing · Manager pairing study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090b0c;font:15px 'Segoe UI',sans-serif;color:#edf0ee}
+main{max-width:1024px;padding:26px 24px;margin:auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:21px}h1{font-size:22px;letter-spacing:-.65px;margin:0;font-weight:600}
+header small{font:12px Consolas,monospace;color:#aeb9b7;letter-spacing:1.6px}
+strong{color:#ff8851}section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{aspect-ratio:480/272;background:#141619;position:relative;container-type:inline-size;overflow:hidden}
+img{width:100%;display:block}img[hidden]{display:none}
+.rail{height:12.87%;position:absolute;inset:0 0 auto;background:#202327;display:flex;align-items:center;justify-content:space-between;padding:0 4cqw;border-bottom:1px solid #373a3e;color:#e4e8e7;font-size:2.85cqw;font-weight:600;letter-spacing:.2cqw}
+#cancel{color:#ff905f;border:0;padding:0;font-size:inherit;letter-spacing:inherit}
+.center{text-align:center;position:absolute;inset:13% 0 0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#scope{font-weight:500;font-size:4cqw;color:#dde0de}
+#digits{font:600 13.6cqw/1.28 Consolas,monospace;letter-spacing:.55cqw;color:#ff915d;margin:1cqw 0}
+#url{font:3.7cqw Consolas,monospace;color:#b3bfc3}
+button{cursor:pointer;background:none;color:#bec8cc;border:1px solid #41474a;border-radius:4px;font:600 13px 'Segoe UI';padding:8px 19px}
+button[aria-pressed=true]{color:#ff9b6b;border-color:#ff905f;background:#281b16}button:hover{color:white}
+footer{margin-top:19px;color:#afb7bc;font-size:14px}
+#idle{font-size:5cqw}.center[hidden]{display:none}
+@media(max-width:760px){section{grid-template-columns:1fr}main{max-width:528px}footer{line-height:1.5}}
+</style>
+<main>
+<header><h1><strong>∙</strong> Maschwing &nbsp; / &nbsp; Manager</h1><small>DISPLAY STUDY &nbsp; 01</small></header>
+<section>
+<article><img alt="Example Manager address on the left display" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAEQCAYAAABoRqeMAAAQAElEQVR4AezcbXJlObEFUG/G8D7ivfmPjQiCQTQE1YDpUpYtW+dK5+QiqGoj66Yyl27H/qPgT//1P//3mz8MfAd8B3wHfAd8B177HfjTm/8QIECAAAECLxfoHcAv53YgAQIECBD4ISCAfzj4mwABAgQIvFRAAL+U+6jDNEOAAAECGwUE8EZ8RxMgQIBAXwEB3Pfue09uegIECGwWEMCbL8DxBAgQINBTQAD3vHdT9xYwPQECBwgI4AMuQQsECBAg0E9AAPe7cxMT6C1gegKHCAjgQy5CGwQIECDQS0AA97pv0xIg0FvA9AcJCOCDLkMrBAgQINBHQAD3uWuTEiBAoLfAYdML4MMuRDsECBAg0ENAAPe4Z1MSIECAwGECLw7gw6bXDgECBAgQ2CQggDfBO5YAAQIEegsI4Bfev6MIECBAgMA/BQTwPyX8kwABAgQIvFBAAL8Qu/dRpidAgACB9wIC+L2GnwkQIECAwIsEBPCLoB3TW8D0BAgQ+KOAAP6jiP9NgAABAgReICCAX4DsCAK9BUxPgMBIQACPVKwRIECAAIGLBQTwxcDKEyDQW8D0BCoBAVzJWCdAgAABAhcKCOALcZUmQIBAbwHT/0pAAP9Kx+8IECBAgMBFAgL4IlhlCRAgQKC3wEfTC+CPhPyeAAECBAhcICCAL0BVkgABAgQIfCTw7AD+aHq/J0CAAAECmwQE8CZ4xxIgQIBAbwEB/Nz7NxkBAgQIHCwggA++HK0RIECAwHMFBPBz77b3ZKYnQIDA4QIC+PAL0h4BAgQIPFNAAD/zXk3VW8D0BAjcQEAA3+CStEiAAAECzxMQwM+70+mJ/vqXP7/5w+Ax34GbfJ+n/0X1gccJCODHXamBCBAgQOAOAgL4DrekRwIECHxOwK4bCQjgG12WVgkQIEDgOQIC+Dl3aRICBAj0FrjZ9AL4ZhemXQIECBB4hoAAfsY9moIAAQIEbiawOIBvNr12CRAgQIDAJgEBvAnesQQIECDQW0AAL7x/pQgQIECAwGcFBPBnpewjQIAAAQILBQTwQszepUxPgAABAjMCAnhGy14CBAgQILBIQAAvglSmt4DpCRAgMCsggGfF7CdAgAABAgsEBPACRCUI9BYwPQECXxEQwF9R8xkCBAgQIPBNAQH8TUAfJ0Cgt4DpCXxVQAB/Vc7nCBAgQIDANwQE8DfwfJQAAQK9BUz/HQEB/B09nyVAgAABAl8UEMBfhPMxAgQIEOgt8N3pBfB3BX2eAAECBAh8QUAAfwHNRwgQIECAwHcF7h3A353e518ikOQtOf9PhZGMe6/2V+vJuE6yZv3qc2frz+5P1jgka+pU/VsnsEpAAK+SVIcAAQIECEwICOAJrMO2aocAAQIEbiwggG98eVonQIAAgfsKCOD73l3vzk1PgACBmwsI4JtfoPYJECBA4J4CAvie9/aIrn/77be3HX9m8aoek7nXtlWdav0XfQ5/lYz7ma1f7U/W1B82//fF6tyr1/9+tP8S2CIggLewO5QAAQIEugsI4O7fAPMTuJuAfgk8REAAP+QijUGAAAEC9xIQwPe6L90SINBbwPQPEhDAD7pMoxAgQIDAfQQE8H3uqk2nyfi1bTK3fhpYMu6/6rN6/btqf1UnGfdZ9ZOM91f1Z9eTcf1kbn32XPsPFHhYSwL4YRdqHAIECBC4h4AAvsc96ZIAAQIEHiYwGcAPm944BAgQIEBgk4AA3gTvWAIECBDoLSCAJ+7fVgIECBAgsEpAAK+SVOexAsn4te3swNUr4l11qnNX9VnVt06AwA8BAfzDwd8fCthAgAABAisFBPBKTbUIECBAgMAnBQTwJ6Fs6y1gegIECKwWEMCrRdUjQIAAAQKfEBDAn0CyhUBvAdMTIHCFgAC+QlVNAgOBZM1r6kHppUvJPfpcOrRiBDYICOAN6I4kQOA+AjolcJWAAL5KVl0CBAgQIPALAQH8Cxy/IkCAQG8B018pIICv1FWbAAECBAgUAgK4gLFMgAABAr0Frp5eAF8trP60QPX/RTy7Pn3w5AdO66dqP5l71VzNlczVqfqZXa/6mV2fPdd+AlcLCOCrhdUnQIAAAQIDgbMDeNCwJQIECBAg8AQBAfyEWzQDAQIECNxOQACfe2U6I0CAAIEHCwjgB1+u0QgQIEDgXAEBfO7dPL6zZPyqNslbLvxzNWwynqt6tZuM91d9JnP7qzqz/VT7q/qz68l4ruTa9dk+7SewSkAAr5JUhwABAgQITAgI4AksWwm8SMAxBAg0EBDADS7ZiAQIECBwnoAAPu9OdESgt4DpCTQREMBNLtqYBAgQIHCWgAA+6z4e2U31eva09VX41VzJ+DVvdW4y3r+qfnXurvrVubvWK5+L15VvJCCAG122UQkQIEDgHAEBfM5d6IQAAQK9BZpNL4CbXbhxCRAgQOAMAQF8xj3oggABAgSaCfwhgJtNb1wCBAgQILBJQABvgu90bDJ+zbvKIJmrn4z3J+P1qs9kvD8Zr1d1Vq3Pvha++txk7JBcuz47VzLuZ7aO/QRmBQTwOzE/EiBAgACBVwkI4FdJO4cAAQIECLwTEMDvMHr/aHoCBAgQeKWAAH6ltrMIECBAgMDvAgL4dwj/6C1gegIECLxaQAC/Wtx5Hwok41epyXi9ev2bzO2v6uxar6CS8VxX768cknE/1f6qz9n9VZ1k3E8yXq/qWCdwtYAAvlpYfQLHC2iQAIEdAgJ4h7ozCRAgQKC9gABu/xUAQKC3gOkJ7BIQwLvknUuAAAECrQUEcOvrNzwBAr0FTL9TQADv1G9+djJ+lTr7GjYZ16l4k/H+ZLxe1anWk7k6yXh/5VCtV/1U68ncuVWd2fWq/2Sun6rO7Pps//YTWCUggFdJqkOAAAECtxLY3awA3n0DzidAgACBlgICuOW1G5oAAQIEdgvsDeDd0zufAAECBAhsEhDAm+AdS4AAAQK9BQTwvvtvf3L1WjUZv4atwKo6s/tn6yRzfVb9zK4nc+eumiuZOzeZ2z/rMLs/Oauf2f7tf56AAH7enZqIAAECBG4gIIBvcEmPbNFQBAgQaC4ggJt/AYxPgAABAnsEBPAed6f2FjA9AQIE3gSwLwEBAgQIENggIIA3oHc7snqFm8y9Sp2tM7s/GfeTjNdn7zEZ15ntszo3GddPxuvVuVX9ar2qU62/VYU2rd+lz008jr1QQABfiKs0AQIECBCoBARwJWOdAAEC6wVUJPAvAQH8Lwo/ECBAgACB1wkI4NdZO4kAAQK9BUz/HwIC+D84/A8CBAgQIPAaAQH8GufWpyTjV7irUGZfsc7ur/qcrbNqf1Vndj0Z38uqOsm4fjJer85NxvuT8Xp1X9V6sqZOVd86gd8FfvqHAP6JxAIBAgQIELheQABfb+wEAgQIECDwk0CrAP5pegsECBAgQGCTgADeBO9YAgQIEOgtIIDb3L9BCRAgQOAkAQF80m3o5R8C1WvYf/xy4q9k/Lo1Ga9Xpat+krk6Vf1kXCdZs16du2quqk51brWejOet9lfnJuM61f6qvnUCVwsI4KuF1T9CQBMECBA4TUAAn3Yj+iFAgACBFgICuMU1G7K3gOkJEDhRQACfeCt6IkCAAIHHCwjgx1+xAQn0FjA9gVMFBPCpN9Ogr9lXqcn4dessVXVutZ6Mz632V/0ka+qsOrfqc7Z+Vadar+pX61Wdar2qk4z9qzrWCVwtIICvFlafAAEC2wQcfLKAAD75dvRGgAABAo8VEMCPvVqDESBAoLfA6dML4NNvSH8ECBAg8EgBAfzIazUUAQIECJwucG0Anz69/o4USMavVavXrbNDJOP6yXh9tv5sn8m15872MztvtX/VuVWd5Fq3ai7rBFYJCOBVkuoQIECAAIEJAQE8gTW51XYCBAgQIFAKCOCSxi8IECBAgMB1AgL4OtvelU1PgAABAr8UEMC/5PFLAgQIECBwjYAAvsZV1QsEkj2vXr/wCndq+qp+VSSZc0ieuX/WbZVnVcc6gVkBATwrZj8BAgQIEFggIIAXICpBgMA7AT8SIPApAQH8KSabCBAgQIDAWgEBvNZTNQIEeguYnsCnBQTwp6lsJECAAAEC6wQE8DpLlQqB2deqs/uLY9+qOsmaV8FV/aqfaj0Z91PVr9ar+tV6MnduVWe2n2p/Mu6nOjcZ70/G69W5VX3rXxDwkSkBATzFZTMBAgQIEFgjIIDXOKpCgAABAr0FpqcXwNNkPkCAAAECBL4vIIC/b6gCAQIECBCYFnhUAE9P7wMECBAgQGCTgADeBO/YWiCZe8WajPdXJ6x6DZuMz03G61U/s+vJXP3ZeZNx/WS8XvWfzO2v6lT9z64na/qp+rROYFZAAM+KHbtfYwQIECBwJwEBfKfb0isBAgQIPEZAAD/mKnsPYnoCBAjcTUAA3+3G9EuAAAECjxAQwI+4RkP0FjA9AQJ3FBDAd7y1m/WcjF+fJuP1q8dLxudWr2qrfqr9q9aTcZ9VP8l4fzJer/qs6lf7k3H9qk6yZn8yV6fqv+rTOoGrBQTw1cLqEyBwqYDiBO4qIIDvenP6JkCAAIFbCwjgW1+f5gkQ6C1g+jsLCOA7357eCRAgQOC2AgL4tlencQIECPQWuPv0AvjuN3iD/qvXp7Pr1ahVnVX7qzrVejJ+nZuM16s61Vyr1pNxP1X9qs9qvaozuz5bv9pvncBpAgL4tBvRDwECBAi0EPheALcgMiQBAgQIEFgvIIDXm6pIgAABAgQ+FBDAHxKVG/yCAAECBAh8WUAAf5nOBwkQIECAwNcFBPDX7Xp/cmL6ZPzaNjlrfWKkpVuTax2qZqvXyMlcP1X9aj0Z16/2V+vJuE4yXq/qWCewS0AA75J3LgECBAi0FhDAra/f8F8U8DECBAh8W0AAf5tQAQIECBAgMC8ggOfNfIJAbwHTEyCwREAAL2FUhAABAgQIzAkI4DkvuxcKVK9wr16fHaHqZ7ZOtX+2/uz+ZO5VcFW/Wq/mqtavrjNbf3J/NZZ1AtMCAniazAcIECBAgMD3BQTw9w1VIECAQA8BUy4VEMBLORUjQIAAAQKfExDAn3OyiwABAgR6CyyfXgAvJ1WQAAECBAh8LCCAPzay48UCyfjVbjK3vqrt5Npzk3H92f6r17zV+mz9ZK7PZLw/mVuf7bPan4zPrfZbJ3C1wK0C+GoM9QkQIECAwKsEBPCrpJ1DgAABAgTeCQjgdxhn/6g7AgQIEHiSgAB+0m2ahQABAgRuIyCAb3NVvRs1PQECBJ4mIICfdqPmWS5QvSKu1qsGqv3VelUnmXvNm6zZX/W5ar2at6qfjOdKxutVfesEdgkI4F3yziXwaQEbCRB4ooAAfuKtmokAAQIEjhcQwMdfkQYJ9BYwPYGnCgjgp96suQgQIEDgaAEBfPT1aI4Agd4Cpn+ygAB+8u2a7VKBZPza9i6vdpM1/V+K/IXilX9VKhk7VPutE1glIIBXSapDgAABAksFnl5MiK8VjwAAAuJJREFUAD/9hs1HgAABAkcKCOAjr0VTBAgQIPB0gV8H8NOnNx8BAgQIENgkIIA3wTuWAAECBHoLCOD6/v1mk0D1inV2/er2q36qc6/ev+rcZO5VcDLen8yt7/Kp3KwTuFpAAF8trD4BAgQIEBgICOABiqW3tzcIBAgQIHCpgAC+lFdxAgQIECAwFhDAYxervQVMT4AAgcsFBPDlxA4gQIAAAQI/Cwjgn02svEggmXslm6zZPzteMj63qpOM9yfj9dk6s/uT8bnlq+PqgEXru86t2j+tn6pP688TEMDPu1MTESBAgMANBATwDS5JiwQIvEzAQQReJiCAX0btIAIECBAg8G8BAfxvCz8RIECgt4DpXyoggF/K7TACBAgQIPBDQAD/cPD3hQLVK9PT1iuCqs/Z/VWdXeu7+q/OvXq9cr76XPVvI/DyRgXwy8kdSIAAAQIE3t4EsG8BAQIECBDYIHBUAG+Y35EECBAgQGCLgADewu5QAgQIEOguIICP+QZohAABAgQ6CQjgTrdtVgIECBA4RkAAH3MVvRsxPQECBLoJCOBuN25eAgQIEDhCQAAfcQ2a6C1gegIEOgoI4I63bmYCBAgQ2C4ggLdfgQYI9BYwPYGuAgK4682bmwABAgS2CgjgrfwOJ0Cgt4DpOwsI4M63b3YCBAgQ2CYggLfRO5gAAQK9BbpPL4C7fwPMT4AAAQJbBATwFnaHEiBAgEBvgbc3Adz9G2B+AgQIENgiIIC3sDuUAAECBLoLdA7g7ndvfgIECBDYKCCAN+I7mgABAgT6CgjgrndvbgIECBDYKiCAt/I7nAABAgS6Cgjgrjf/bu7//t//f2v2x7zufPt34N2/gn5sKiCAm168sQkQIEBgr4AA3uvvdAKvF3AiAQJHCAjgI65BEwQIECDQTUAAd7tx8xLoLWB6AscICOBjrkIjBAgQINBJQAB3um2zEiDQW8D0RwkI4KOuQzMECBAg0EXgbwAAAP//7phnqwAAAAZJREFUAwBYqLkNJAYptwAAAABJRU5ErkJggg==">
+<div class="center" id="idle" hidden>Choose Browse or Edit</div>
+<div class="rail"><span>MANAGER</span><span id="scan">1 &nbsp; SCAN</span></div></article>
+<article><div class="rail"><span id="enter">2 &nbsp; ENTER CODE</span><span id="time">2:00</span><button id="cancel">CANCEL</button></div>
+<div class="center"><div id="scope">Library only</div><div id="digits">042 753</div><div id="url">http://192.0.2.17:8765/</div></div></article>
+</section>
+<footer><nav><button id="browse" aria-pressed="true">Browse</button><button id="edit" aria-pressed="false">Edit</button></nav>
+<span>Offline preview. The example address and code won’t connect to your instrument.</span></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+let until=0;
+function choose(mode){
+ const on=mode!=='idle', edit=mode==='edit';
+ document.images[0].hidden=!on;byId('idle').hidden=on;
+ byId('url').hidden=!on;byId('digits').textContent=on?(edit?'315 908':'042 753'):'';
+ byId('scope').textContent=on?(edit?'Library + Tile Drift settings':'Library only'):'Locked';
+ for(const key of ['scan','enter','time','cancel'])byId(key).hidden=!on;
+ for(const key of ['browse','edit'])byId(key).setAttribute('aria-pressed',mode===key?'true':'false');
+ until=on?Date.now()+120000:0;byId('time').textContent='2:00'
+}
+for(const key of ['browse','edit','cancel'])byId(key).onclick=()=>choose(key==='cancel'?'idle':key);
+choose('browse');
+setInterval(()=>{if(!until)return;const t=Math.ceil((until-Date.now())/1000);
+ if(t<=0)choose('idle');else byId('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},250)
+</script></html>

@@ -1,0 +1,27 @@
+#sampleImport{width:min(660px,95vw);min-width:0;max-height:94dvh;padding:20px;overscroll-behavior:contain}
+#sampleImport .flex{flex-wrap:wrap;gap:8px}
+#sampleImport button,#importSounds{float:none;min-height:44px;min-width:44px}
+#sampleImport p,#impStats{margin:6px 0 12px;color:var(--sub);font-size:13px;line-height:1.45}
+#impTray{background:var(--bg);border:1px dashed #575b64;border-radius:12px;padding:12px}
+#impTray.over{border-color:var(--accent);background:#35271f}
+#impDrop{text-align:center;padding:24px 0 8px}
+#impTray>.flex{justify-content:center}
+#impList{list-style:none;margin:0;padding:0;max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+#impList:not(:empty){margin-bottom:10px}
+#impList li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#impList li div{flex:1;min-width:0;overflow-wrap:anywhere}
+#impList small{padding:0;letter-spacing:0;text-transform:none;font-size:12px;font-weight:400}
+#impList .number{color:var(--sub);font-size:12px}
+#impList [data-state=error] small,#impList [data-state=duplicate] small,#impList [data-state=conflict] small{color:var(--accent)}
+#impList [data-state=verified] small,#impList [data-state=present] small{color:var(--cool)}
+#impSummary{padding-top:16px;overflow-wrap:anywhere}
+#sampleImport #impStatus{color:var(--fg)}
+#impProgress{height:7px}
+@media(max-width:550px){
+ #sampleImport{padding:14px}
+ #impList .number{display:none}
+ #impList{max-height:30dvh}
+ #impTray{padding:8px}
+ #sampleImport button{padding:9px}
+ #impSummary .flex button{flex:auto}
+}

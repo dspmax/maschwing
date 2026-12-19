@@ -1,0 +1,27 @@
+<dialog id="sampleImport" aria-labelledby="importTitle">
+ <div class="flex"><h1 id="importTitle">Import WAVs</h1><span class="spacer"></span><button id="impClose" aria-label="Close import">Close</button></div>
+ <p>Local rehearsal · This temporary library disappears when the session ends.</p>
+ <div id="impTray">
+  <div id="impDrop"><strong>Drop up to 16 WAVs here</strong>
+   <p>Mono or stereo PCM · 16 or 24 bit · 16 MiB each</p></div>
+  <ol id="impList" aria-label="Selected sounds"></ol>
+  <div class="flex">
+   <button id="impBrowse">Choose WAVs</button><button id="impKit">Try a drum kit</button>
+   <button id="impClear" hidden>New batch</button>
+  </div>
+  <input id="impFiles" type="file" multiple accept=".wav,audio/wav" hidden>
+ </div>
+ <div id="impSummary">
+  <strong id="impDestination">Maschwing Imports / New batch</strong>
+  <div id="impStats"></div>
+  <progress id="impProgress" hidden max="1" value="0" aria-label="Import progress"></progress>
+  <p id="impStatus" role="status">Listen first. Only names, sizes and hashes are checked before confirmation.</p>
+  <div class="flex">
+   <button id="impSend" class="primary" disabled>Confirm import</button>
+   <button id="impCheck" hidden>Recheck</button>
+   <button id="impCancel" hidden>Stop transfer</button>
+   <button id="impOpen" class="primary" hidden>Open imported sounds</button>
+   <button id="impSave" hidden>Save receipt</button>
+  </div>
+ </div>
+</dialog>

@@ -37,6 +37,8 @@ async function deviceProject(project,list){
    if(row.path.length!==path.length+1||path.some((s,i)=>row.path[i]!==s))throw Error('Unexpected folder response.');
    if(row.dir){stack.push(row.path);continue}
    if(kind(row)==='Project'&&idOf(row)!==idOf(project))throw Error('Multiple projects found. Use one dedicated folder per project.');
+   if(kind(row)==='Project'&&(row.size!==project.size||row.modified!==project.modified))
+    throw Error('Project changed since selection. Rescan Projects before continuing.');
    items.push({...row,original:row,path:row.path.slice(root.length-1)});
    if(items.length>100)throw Error('Project exceeds the 100-file limit. No archive prepared.')
   }
@@ -71,11 +73,52 @@ async function compareProjects(a,b,read,progress){
  }
  return report.sort((a,b)=>Number(a.status==='Identical')-Number(b.status==='Identical')||compare.compare(a.name,b.name))
 }
+function comparisonCost(a,b){
+ let total=0;
+ for(const [name,left] of a.paths){
+  const right=b.paths.get(name);
+  if(right&&left.size===right.size)total+=(left.original?left.size:0)+(right.original?right.size:0)
+ }
+ return total
+}
 function handoff(){
  const sets=[null,null];
  let generation=0;
+ const copy=createCopyVerifier(),picker=$('copyFolder');
+ function clearCopy(){
+  copy.clear();picker.value='';$('copyCheck').hidden=true;
+  $('copyName').textContent=$('copyStatus').textContent='';
+  $('copyIssues').replaceChildren();$('copyIssues').hidden=true
+ }
+ $('clearCopy').onclick=()=>{if(!busy)clearCopy()};
+ $('checkCopy').onclick=()=>{if(!busy&&!ended)picker.click()};
+ picker.onchange=()=>{
+  const files=Array.from(picker.files);picker.value='';
+  if(!files.length||busy||ended)return;
+  if(files.length>2000){
+   $('copyStatus').textContent='Choose just the extracted project folder.';return
+  }
+  return task('Checking the extracted copy.',async()=>{
+   const v=generation;
+   $('clearCopy').disabled=true;$('checkCopy').hidden=true;
+   try{
+    const result=await copy.verify(files,(n,t)=>{$('copyStatus').textContent='Checking file '+n+' of '+t});
+    guard(v);
+    const issues=result.files.filter(r=>r.status!=='matched');
+    $('copyStatus').textContent=result.matched+' of '+result.total+' copied files match. '+
+     result.missing+' missing, '+result.changed+' changed, '+result.extra+' extra. '+
+     'Open the project in Maschine to check external samples and plug-ins.';
+    $('copyIssues').replaceChildren(...issues.map(r=>elem('li','',r.status+' · '+r.name)));
+    $('copyIssues').hidden=!issues.length;notice()
+   }catch(e){
+    if(v===generation&&!ended){$('copyStatus').textContent='Copy check incomplete. Download the folder ZIP again to retry.';notice(e.message)}
+   }finally{$('clearCopy').disabled=false}
+  })
+ };
  function resetDiff(){
   $('diffRows').replaceChildren();$('diffSummary').textContent='';
+  $('compareCost').textContent=sets.every(Boolean)&&sets.some(s=>s.source)?
+   'Matching paths of equal size require reading '+bytes(comparisonCost(...sets))+' from '+(simulated?'the demo.':'the instrument.'):'';
   $('compareSets').disabled=!sets.every(Boolean)
  }
  function show(i,set){
@@ -83,8 +126,8 @@ function handoff(){
   const suffix=i?'B':'A',node=$('set'+suffix);
   node.replaceChildren();
   if(set){
-   node.append(elem('strong','',set.project),elem('p','',set.origin+' · '+set.root),
-    elem('div','sizeLine',set.items.length+' files · '+bytes(set.total)+' · '+set.audio+' audio'));
+   node.append(elem('strong','',set.project),elem('p','',set.origin+' · '+(set.source?set.source.path.slice(0,-1).join(' / '):set.root)),
+    elem('div','sizeLine',set.items.length+(set.items.length===1?' file':' files')+' · '+bytes(set.total)+' · '+set.audio+' audio'));
    if(set.excluded)node.append(elem('p','',set.excluded+' hidden or unsupported files excluded.'));
    if(!set.audio)node.append(elem('p','warn','No audio in this folder. Check for external samples.'));
    const details=elem('details'),line=elem('summary','','Review files');
@@ -110,6 +153,30 @@ function handoff(){
   guard(v);
   const blob=item.blob||await readFile(item.original);guard(v);return blob
  }
+ async function downloadFolder(set,v,fresh=false){
+  resetDiff();clearCopy();
+  if(!fresh)await check(set,v);
+  guard(v);
+  await copy.download(set.items,r=>read(r,v),{
+   progress:(n,t)=>notice('Packing '+n+' of '+t+'…'),
+   beforeSave:async()=>{await check(set,v);guard(v)},
+   save:zip=>saveAs(zip,set.root+'.zip')
+  });
+  guard(v);notice();
+  $('copyCheck').hidden=false;$('copyName').textContent=set.root+'.zip · '+set.audio+' audio file'+(set.audio===1?'':'s');
+  $('checkCopy').hidden=!('webkitdirectory' in picker);
+  $('copyStatus').textContent=$('checkCopy').hidden?
+   'Sent to your browser. Extract and open the project in Maschine. This browser cannot select folders.':
+   'Extract the ZIP, then choose the folder containing the project file. Files stay in this tab for one comparison.';
+  if($('checkCopy').hidden)copy.clear();
+  $('copyCheck').scrollIntoView?.({block:'nearest'})
+ }
+ $('downloadProject').onclick=()=>task('Inspecting project folder.',async()=>{
+  const project=selected,v=generation;
+  if(!project||kind(project)!=='Project')return;
+  const set=await scan(project,v);guard(v);set.source=project;
+  await downloadFolder(set,v,true)
+ });
  for(const [i,s] of ['A','B'].entries()){
   show(i,null);
   const input=$('folder'+s);
@@ -121,13 +188,20 @@ function handoff(){
    finally{input.value=''}
   };
   $('drop'+s).onclick=()=>{if(!busy){show(i,null);notice()}};
-  $('pack'+s).onclick=()=>task('Checking folder…',async()=>{
-   const set=sets[i],v=generation;
-   const zip=await zipFiles(set.items,r=>read(r,v),(n,t)=>notice('Packing '+n+' of '+t+'…'),true);
-   await check(set,v);guard(v);
-   saveAs(zip,set.root+'.zip');notice('ZIP sent to the browser. Extract into a new location and check the project in Maschine.')
-  })
+  $('pack'+s).onclick=()=>task('Checking folder…',()=>downloadFolder(sets[i],generation))
  }
+ $('backToLibrary').onclick=()=>{if(!busy)page('library')};
+ $('inspectPair').onclick=()=>task('Inspecting project folders.',async()=>{
+  const pair=[...chosen.values()],v=generation;
+  if(pair.length!==2||!pair.every(r=>kind(r)==='Project'))throw Error('Check exactly two project files.');
+  const prepared=[];
+  for(const r of pair){
+   const set=await scan(r,v);guard(v);set.source=r;
+   if(simulated)set.origin='Demo';
+   prepared.push(set)
+  }
+  page('handoff');show(0,prepared[0]);show(1,prepared[1]);notice()
+ });
  $('inspectProject').onclick=()=>task('Inspecting project…',async()=>{
   const r=selected,v=generation;
   page('handoff');show(0,null);
@@ -137,6 +211,7 @@ function handoff(){
  });
  $('compareSets').onclick=()=>task('Comparing…',async()=>{
   const v=generation;resetDiff();const [a,b]=sets;
+  await check(a,v);await check(b,v);guard(v);
   const report=await compareProjects(a,b,r=>read(r,v),(n,t)=>notice('Comparing '+n+' of '+t+'…'));
   await check(a,v);await check(b,v);guard(v);
   const same=report.filter(r=>r.status==='Identical').length;
@@ -148,5 +223,5 @@ function handoff(){
   }
   notice()
  });
- return {clear(){generation++;show(0,null);show(1,null)}}
+ return {clear(){generation++;clearCopy();show(0,null);show(1,null)}}
 }

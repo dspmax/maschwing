@@ -59,13 +59,25 @@ const MaschwingViews=(()=>{
     v.minBytes!==undefined&&'At least '+bytes(v.minBytes),v.maxBytes!==undefined&&'At most '+bytes(v.maxBytes),
     v.repeatedName&&'Matching names only. Contents may differ.'].filter(Boolean).join(' · ')
  }
+ function makeView({name,type,terms,repeated},taken){
+  const base='my-'+(name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32).replace(/^-+|-+$/g,'')||'view');
+  let id=base;
+  for(let n=2;taken.has(id);n++)id=base+'-'+n;
+  const v={version:1,id,name:name.trim()};
+  const words=[...new Set(terms.split(',').map(s=>s.trim()).filter(Boolean).map(fold))];
+  require(words.length<=24&&words.every(s=>label(s,48)),'Use up to 24 phrases of 48 characters each. Leave out slashes and angle brackets.');
+  if(type)v.kinds=[type];
+  if(words.length)v.contains=words;
+  if(repeated)v.repeatedName=true;
+  return parse(JSON.stringify(v))
+ }
  function install(current,refresh){
   const registry=new Map(),dialog=$('viewsDialog');
   let active=null;
   function add(v,stock=false){
    const run=compile(v);
    require(!registry.has(v.id),'View ID already in use. Change the ID or remove the existing imported view.');
-   require(registry.size<20,'Remove an imported view before adding more.');
+   require(registry.size<20,'Remove a custom view before adding more.');
    registry.set(v.id,{v,run,stock})
   }
   defaults.forEach(v=>add(v,true));
@@ -88,9 +100,41 @@ const MaschwingViews=(()=>{
     $('viewChoices').append(group)
    }
   }
-  const input=$('viewFile');
+  const input=$('viewFile'),maker=$('viewMaker');
+  function edit(on){
+   maker.reset();maker.hidden=!on;$('viewShelf').hidden=on;dialog.scrollTop=0;
+   $('viewsTitle').textContent=on?'New library view':'Library views';
+   $('viewExamples').replaceChildren();$('viewCount').textContent='';
+   if(on){preview();$('viewName').focus()}
+  }
+  function draft(previewOnly){
+   const name=$('viewName').value.trim()||(previewOnly?'Preview':'');
+   return makeView({name,type:$('viewKind').value,terms:$('viewTerms').value,repeated:$('viewRepeated').checked},registry)
+  }
+  function preview(){
+   const examples=$('viewExamples'),status=$('viewCount');
+   examples.replaceChildren();
+   try{
+    const hits=compile(draft(true))(current());
+    status.textContent=hits.length+' '+(hits.length===1?'match':'matches')+' in this list';
+    for(const r of hits.slice(0,4))examples.append(elem('li','',r.path.join(' / ')));
+    if(hits.length>4)examples.append(elem('li','', '+ '+(hits.length-4)+' more'));
+    if(!hits.length)examples.append(elem('li','','Try a different term or use this view in another folder.'))
+   }catch(e){status.textContent=e.message}
+  }
+  $('newView').onclick=()=>edit(true);
+  $('backViews').onclick=()=>{edit(false);$('newView').focus()};
+  maker.oninput=preview;
+  maker.onsubmit=e=>{
+   e.preventDefault();
+   if(!dialog.open||maker.hidden)return;
+   try{
+    const v=draft(false);add(v);edit(false);choose(registry.get(v.id))
+   }catch(e){$('viewExamples').replaceChildren();$('viewCount').textContent=e.message}
+  };
+  dialog.addEventListener('close',()=>edit(false));
   $('openViews').onclick=()=>{
-   $('viewError').textContent='';render();dialog.showModal()
+   edit(false);$('viewError').textContent='';render();dialog.showModal()
   };
   $('clearView').onclick=()=>choose(null);
   $('loadView').onclick=()=>input.click();
@@ -117,5 +161,5 @@ const MaschwingViews=(()=>{
   }
   return {filter,clear}
  }
- return {parse,compile,defaults,install}
+ return {parse,compile,defaults,install,makeView}
 })();

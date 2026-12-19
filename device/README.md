@@ -8,19 +8,22 @@ Start the session from a computer. The instrument serves the web page and files 
 
 ## Start
 
-Save your project and use a backed-up test card. Do not enter USB Storage mode or remove the card during a session. Read NI's guide and the device's /AGENTS.md before starting. Check the SSH key of the intended unit first. The launcher uses your existing trusted entry with strict checking. It targets NativeOS 2.4.0 and exFAT. Review launch.py and server.py before running them.
+**[Open the starter instructions](START.md)** for Mac, Windows and Linux. The test kit runs the service on Maschine+. Your computer only needs an SSH client to start it. The starter focuses on music folders. Leave MCP off.
 
-```powershell
-python -I -B device/launch.py --check
-python -I -B device/launch.py
-```
+### Developer launch from source
 
-Enter the SSH password only at the terminal prompt. The launcher prints the complete private URL including its random fragment. Open it on a phone or computer. The direct IPv4 link avoids ambiguous local hostnames. The browser removes the key from the address bar after opening. Use the original link again after a refresh. For a different instrument pass --host with its separately trusted mDNS name or private IPv4 address.
-
-Select **End session** to stop the web service for all browsers. Closing a tab leaves it running until the 30-minute timeout. To stop it via SSH, run `python -I -B device/launch.py --stop` with the same host option. Turn SSH off when finished.
+For an offline packaging check use `python3 -I -B device/launch.py --check` from the repository root. For an authorized hardware test after the starter precautions, use `python3 -I -B device/launch.py`. On Windows use `python` in place of `python3`. Supply `--host` for a different already verified unit or `--stop` to stop the session on that host. A browser refresh needs the original private link.
 
 ## A session at the instrument
 
+- To compare two versions on one card, open **Projects**, check exactly two project files in separate dedicated folders, then choose **Inspect two projects**. A and B follow the order you checked them. Confirm the paths and transfer estimate, then choose **Compare files**. Only matching paths with equal sizes need a byte comparison. A match covers the listed files only. External dependencies and plug-in availability remain unknown.
+
+- **Projects** and **Presets** share a scan of allowed folders. The browser requests one batch at a time and keeps the index in this tab. Each batch covers up to 1,024 steps or 128 results, yielding after roughly 50 ms of work where possible. Only one scan can run per instrument. Cancel it or wait 20 seconds after the last request before starting a new scan. A partial scan can mean skipped folders or the limits of 80,000 scan steps, 20,000 results or 8 MiB of row data. Use folder browsing to investigate missing entries.
+- Type words from the filename or parent folders. Preset categories come from extensions. Internal plug-in tags and sample dependencies are not inspected. Choose **Open folder** and then **Back** to return to the filtered list. Choose **Rescan** after changing files on the instrument.
+- Check projects and presets across folders, name the selection under **Collections** and save the private JSON list. Reopen it against the intended card. A match uses path, size and modification time alone. Same-sized edits with unchanged timestamps and matching paths on other cards can look identical. **Check matched files** adds available files from both views to the existing selection. Review before downloading. A collection contains no audio, presets or projects. No imported path is sent to the instrument.
+- In a mirror-enabled session, choose **Show screens** in the library, then **Capture once** or **Start mirror**. A wide screen puts the displays beside the list. Narrow screens put them above it. Hiding the viewer pauses capture.
+
+- **Kit Prep** keeps the sound copies in browser memory. Select a WAV and choose **Add to kit**, or check several WAVs before adding them. Choose an empty pad for the starting position. Add local files with **Local WAVs**. Supported input is mono or stereo PCM WAV at 16 or 24 bits, up to 16 MiB per sound and 64 MiB total. Preview with a tap or the displayed keys. Choose **Move / swap** and tap the destination. **Save WAV pack** downloads a ZIP with numbered WAVs, leaving gaps for empty pads. This does not load sounds into a native group. Export before ending or refreshing the session.
 - Search across allowed folders. Use the type filters to find sounds, MIDI, projects or presets. The star, Recent list and current selection last for this tab. Folder favorites work too.
 - Select a WAV for a waveform. Use Space for playback, L for looping and the arrow keys to move through files. Audio plays through the browser. A phone may require a tap to start sound.
 - Check files across folders and choose **Review**. Remove unwanted files from the selection, check the total and choose **Download ZIP**. The archive keeps the browser's library folder names by default. These are display names and may differ from the card layout. If two names would collide or a name is unsafe for unpacking, turn off **Keep library folders and filenames** for a flat numbered archive.
@@ -28,6 +31,14 @@ Select **End session** to stop the web service for all browsers. Closing a tab l
 - Beat sketch is confined to the offline demo. The device bundle omits the sequencer and MIDI editor. This service cannot change a project.
 
 ## Project handoff over Wi-Fi
+
+On Maschine+, [NI documents](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/working-with-maschine-) **FILE** then **SAVE AS** (Button 3). Select **Project** with Knob 1 and include samples with Knob 3. Leave removal of unused samples off. Save under a fresh name and check the actual folder on your card. The folder layout, included recordings and exact controls still need confirmation on the target firmware.
+
+After a project ZIP download, extract it and choose **Check extracted folder** in the same tab. Select the folder containing the project file. The browser compares the extracted files with the bytes used to build the ZIP, without sending the selected files to the instrument. A renamed outer folder is fine. Extra files are listed separately. Missing or changed files are listed by relative path.
+
+This one-time check requires browser folder selection support. The tab retains the latest ZIP source files in memory until you check a copy, clear the check, start packaging another project or end the session. Only select your own dedicated project folder on a trusted network. Matching files do not establish that every external sample or plug-in is available.
+
+For a quick copy, open **Projects**, select a project in its own folder and choose **Download folder ZIP**. Extract it on your computer and open the copy in Maschine. **Project file only** skips the samples. To check what will travel with the project first, choose **Inspect project folder**. Only supported music files within the folder are included. The ZIP cannot confirm that the project has every external dependency.
 
 1. Start with a saved, dedicated folder. On desktop use [NI's Save Project with Samples procedure](https://support.native-instruments.com/support/solutions/articles/69000879595-maschine-sharing-projects-across-multiple-computers). Keep one .mxprj or .mprj at the folder's top level. Avoid making changes while copying.
 2. **From the instrument**, locate a project in a subfolder and choose **Inspect project folder**. A scan collects supported music files in that folder and its subfolders. It refuses a whole library root, multiple projects or an incomplete scan. If projects share a directory, use manual selection and Review instead.
@@ -38,6 +49,8 @@ Select **End session** to stop the web service for all browsers. Closing a tab l
 A project ZIP contains only supported files in that folder. The tool does not parse project contents, locate external dependencies, validate plug-ins, install software or merge changes. Limits are 100 files, 64 MiB per file and 128 MiB combined. Instrument scans additionally stop at 40 folders or 10 levels below the project directory. Instrument paths, sizes and modification times are checked again after reading. The scan is not an atomic snapshot. A same-size change under the same timestamp could escape detection.
 
 ## Optional dual-screen snapshots
+
+Both displays arrive in one image. The two clocks show when the browser received and decoded that image, using the browser's local time. After 15 seconds without a new frame the image turns gray and shows **Old snapshot**. This warning runs locally and makes no network requests. Select **Capture once** for a fresh check. Returning to a hidden tab leaves automatic capture paused.
 
 End any previous session first. On a trusted isolated network, enable MCP Server on the instrument and launch with `python -I -B device/launch.py --mirror`. Choose **Screen mirror** and capture once or select **Start mirror**. A frame contains both displays. Choose a 1, 2 or 5 second delay after each request. Leaving the view or hiding the tab pauses capture. Test one frame first during idle playback and stop if audio suffers.
 

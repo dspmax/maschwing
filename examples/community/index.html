@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Maschwing · Project check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f4f1ea;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:924px;margin:auto;padding:26px 28px 48px}header,nav,.actions,.item,.title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #414448}header b{font-size:22px;letter-spacing:-.6px}
+small,.mini,.letter{font:600 12px/1.4 Consolas,monospace;letter-spacing:1.3px;color:#ff9d6d;text-transform:uppercase}
+.mark{display:inline-block;width:21px;height:16px;background:repeating-linear-gradient(90deg,#ff9962 0 3px,transparent 3px 6px);margin-right:10px;transform:skew(-14deg)}
+h1{font-weight:600;font-size:clamp(31px,5vw,48px);line-height:1.12;letter-spacing:-1.6px;margin:28px 0 10px}
+p{margin:6px 0 18px;color:#bcc0c4;max-width:72ch}button,a{font:inherit;color:inherit}button{cursor:pointer;border:none;background:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #8ddce1;outline-offset:3px}
+#example,.text{color:#ffc09b;font-size:15px;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:23px 0 14px}
+.folder{padding:16px 19px 18px;text-align:left;border:1px solid #484b4e;background:#1c1e21;border-radius:5px;min-width:0}
+.folder:hover{border-color:#ff935c}.folder b{font-size:20px;display:block;margin:12px 0 5px;overflow-wrap:anywhere}
+.folder span:last-child,.note,details{font-size:14px;color:#b8bec2}.actions{justify-content:flex-start}
+#go{background:#ff9866;color:#141516;border-radius:4px;padding:11px 24px;font-weight:700}#go:disabled{background:#33363a;color:#b6bbc0;cursor:default}
+#reset{color:#d1d5d9;font-size:14px}.note{margin-top:12px}details{margin:12px 0 20px}summary{cursor:pointer}
+#summary{font-size:21px;font-weight:600;margin:22px 0 6px}#summary:empty{margin:0}
+.item{padding:9px 0;border-bottom:1px solid #33373b;gap:5px}.item span{font-size:15px;overflow-wrap:anywhere}
+.item b{color:#ffaf7f;font-size:14px}.item .ok{color:#8edacb}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}nav a{text-decoration:none;padding:14px 0;border-top:1px solid #42474a}
+nav a:hover{color:#ffc19a}nav a span{float:right;color:#ff9962}nav p{margin:4px 0 0;font-size:14px}
+h2{margin:30px 0 14px;font-size:19px}footer{margin-top:22px;font-size:13px;color:#a8b0b7}#rows{max-height:320px;overflow:auto}
+@media(max-width:590px){main{padding:18px}.pair,nav{grid-template-columns:1fr}.pair{margin-top:14px}.folder{padding:12px 14px}.folder b{font-size:18px;margin:4px 0}#example{margin-right:auto}header small{font-size:11px}}
+</style></head><body><main>
+<header><b><i class="mark"></i>Maschwing</b><small>Community preview &nbsp; / &nbsp; 02</small></header>
+<h1>Did the copy match?</h1>
+<p>Compare two saved Maschine project folders, even on different drives. See which music files changed, which arrived intact and which stayed behind.</p>
+<div class="pair">
+<button class="folder" id="pickA"><span class="letter">A &nbsp; Original</span><b id="nameA">Choose a folder</b><span id="infoA">One project with its samples</span></button>
+<button class="folder" id="pickB"><span class="letter">B &nbsp; Copy</span><b id="nameB">Choose a folder</b><span id="infoB">On this computer or a mounted drive</span></button>
+</div>
+<input id="fileA" type="file" webkitdirectory multiple hidden><input id="fileB" type="file" webkitdirectory multiple hidden>
+<div class="actions"><button id="go" disabled>Compare files</button><button id="example">Try a missing sample</button><button id="reset">Clear</button></div>
+<p class="note">Read-only. Your browser may say “Upload” when selecting a folder. This page reads the files locally. A network drive uses your existing connection.</p>
+<div id="summary" role="status"></div><div id="rows"></div><p id="explain" class="note"></p>
+<details><summary>What gets checked?</summary>
+<p>Choose one .mxprj or .mprj directly inside each folder. Use Save with Samples first. Keep both folders unchanged while checking. Compare supported project, preset, audio and MIDI files by relative name and exact bytes. Hidden paths and other file types are excluded.</p>
+<p>Up to 100 included files and 128 MiB total per folder, 64 MiB per file. Empty files and ambiguous paths stop the check. A match covers only files the browser provided. Open the copy in Maschine to confirm external samples and plug-ins. This tool cannot tell whether you chose the same folder twice.</p></details>
+<h2>Explore the next Manager</h2>
+<nav>
+<a href="../../web/index.html"><span>↗</span><b>Browse a simulated card</b><p>Find both Night Drive projects. Copy them together and check the ZIP.</p></a>
+<!--pack-links-->
+<a href="Manager-Pairing.html"><span>↗</span><b>Preview the pairing screens</b><p>See how Browse and Edit might look on Maschine+. The address is fictional.</p></a>
+<a href="Guide.txt"><span>↗</span><b>Make a custom view</b><p>Follow the guide to build a filter and take it into another tab.</p></a>
+</nav>
+<footer>Independent preview for Maschine+ owners. No instrument connection or installation. No affiliation with Native Instruments or inMusic. Keep an independent backup. License pending. Send feedback only, without private files or paths.</footer>
+</main><script src="../../web/library.js"></script><script src="../../web/projects.js"></script><script>
+const sets={A:null,B:null};
+let epoch=0,example=false;
+function invalidate(){
+ epoch++;$('rows').replaceChildren();$('summary').textContent='';$('explain').textContent='';
+ $('go').disabled=!(sets.A&&sets.B);
+}
+function set(key,value){
+ sets[key]=value;
+ $('name'+key).textContent=value?value.root:'Choose a folder';
+ $('info'+key).textContent=value?[value.items.length+' included',bytes(value.total),value.excluded+' excluded'].join(' · '):
+   key==='A'?'One project with its samples':'On this computer or a mounted drive';
+ invalidate()
+}
+function reset(){example=false;for(const k of ['A','B']){set(k,null);$('file'+k).value=''}}
+for(const k of ['A','B']){
+ const input=$('file'+k);
+ $('pick'+k).onclick=()=>{
+   if(!('webkitdirectory' in input)){$('summary').textContent='Use a desktop browser that supports folder selection.';return}
+   input.value='';input.click()
+ };
+ input.onchange=()=>{
+   if(!input.files.length)return;
+   const files=Array.from(input.files);
+   if(example)reset();
+   set(k,null);
+   try{set(k,localProject(files))}catch(e){$('summary').textContent=e.message}
+   input.value=''
+ }
+}
+$('reset').onclick=reset;
+$('example').onclick=()=>{
+ reset();example=true;
+ for(const k of ['A','B']){
+   const data=[['Drift.mxprj','demo'],['Samples/Chorus.wav','audio'],['Samples/Room.wav',k==='A'?'tone':'echo'],
+     k==='A'?['Samples/Brush.wav','hit']:['Samples/Foley.wav','click']];
+   set(k,projectSet(data.map(([p,s])=>({path:['Example '+k,...p.split('/')],size:s.length,blob:new Blob([s])})),'Example'))
+ }
+ run()
+};
+async function run(){
+ invalidate();
+ const id=epoch,a=sets.A,b=sets.B;
+ if(!a||!b)return;
+ $('go').disabled=true;
+ try{
+   const report=await compareProjects(a,b,r=>r.blob,(n,total)=>{
+     if(epoch!==id)throw Error('Selection changed');
+     $('summary').textContent='Reading '+n+' of '+total;
+   });
+   if(epoch!==id)return;
+   const matches=report.filter(r=>r.status==='Identical').length;
+   const labels={'A only':'Missing from B','B only':'Only in B','Different':'Changed','Identical':'Identical'};
+   const count=report.length-matches;
+   $('summary').textContent=(example?'Example · ':'')+matches+' identical · '+count+(count===1?' difference':' differences');
+   for(const r of report){
+      const item=elem('div','item');
+      item.append(elem('span','',r.name),elem('b',r.status==='Identical'?'ok':'',labels[r.status]));
+      $('rows').append(item)
+   }
+   $('explain').textContent='Only included paths were compared. Open the copy in Maschine to check external samples and plug-ins.';
+ }catch(e){if(epoch===id){reset();$('summary').textContent='Could not finish reading both folders. Reconnect the drive and choose both folders again.'}}
+ finally{if(epoch===id)$('go').disabled=false}
+}
+$('go').onclick=run;
+</script></body></html>

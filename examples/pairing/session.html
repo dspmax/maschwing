@@ -1,0 +1,17 @@
+<section id="pairPanel" aria-labelledby="pairName">
+ <article>
+  <div class="pairBrand"><span aria-hidden="true">▂▅█▅▃</span> Maschwing</div>
+  <small>OFFLINE PAIRING DEMO</small>
+  <h1 id="pairName">Maschwing</h1>
+  <strong></strong>
+  <form autocomplete="off" hidden novalidate>
+   <label for="pairDigits">Enter the six demo digits</label>
+   <input id="pairDigits" type="password" autocomplete="off" inputmode="numeric" enterkeyhint="go" maxlength="6" pattern="[0-9]{6}" spellcheck="false" required>
+   <div class="pairTime">Code expires in <time></time></div>
+   <button class="primary">Connect</button>
+  </form>
+  <output role="status"></output>
+  <button data-refresh hidden>Check again</button>
+  <footer>Simulation only. Reload to start over.</footer>
+ </article>
+</section>

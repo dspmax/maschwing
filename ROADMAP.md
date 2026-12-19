@@ -2,15 +2,48 @@
 
 Maschine is the place to play and compose. Maschwing should make the jobs around it easier. Start with a real task like getting files off the card without interrupting playback, locating the right preset or figuring out which samples a project needs.
 
-## Interaction principles
+## Next community milestone
 
-Keep hands on Maschine for playing and recording. Let the companion handle finding, comparing, preparing and exporting. Keep controls with the sound they affect. Show the current instrument, selected sound and destination before a change. A phone should put the most useful touch targets in reach. A tablet should keep the relevant display and controls together. A computer should support keyboard navigation and batch work. Test a complete musical task before adding another tab.
+Take a beat home without pulling the card. Open the browser, find the right project, review the files travelling with it and verify the downloaded copy. The development preview lets you try this on a simulated card and compare two real folders on your computer. [Try the local comparison](examples/community/index.html). The hardware download remains Alpha 1.
 
-Prioritize touch interfaces for existing sounds and plug-ins. The offline sound-shaping prototype is a reference for control size and feedback.
+1. **Return to the same bookmark.** Keep the landing page locked until the owner pairs at the instrument. Reconnect after expiry without restarting from a computer. Check two browsers, END, STOP, Wi-Fi changes, reboot and idle audio load on real hardware. The display QR is a design study.
+2. **Keep a second copy.** Preview what changed since the last checked copy. Bring down new recordings and changed files, preserve both versions, and resume interrupted transfers after re-pairing. Start with one-way copies. Keep source deletions out of sync. Test a replacement card and two instruments with identically named projects.
+3. **Know what recovery covers.** Document which files a card copy preserves and what still requires installation or activation. Demonstrate restoration on spare media before promising recovery. Measure USB storage separately. Explore a shared studio library after local verification works.
+4. **Move a session into a DAW.** Start by taking a set of exported stems to the computer. Check their names, start positions and timing in a real session. Live multitrack audio is a research question.
 
-## What shaped this order
+These are proposed workflows. No background synchronization, direct network-drive access, project rewriting or boot installer ships with the preview.
 
-Musicians describe [sorting sample packs](https://community.native-instruments.com/discussion/9632/maschine-plus-project-file-management), [navigating subfolders](https://community.native-instruments.com/discussion/36250/maschine-user-samples-management), [moving patterns to a DAW](https://community.native-instruments.com/discussion/33829/how-to-export-midi-of-a-pattern-in-stand-alone-mode) and [mapping controls](https://community.native-instruments.com/discussion/9689/map-an-external-midi-controller-to-a-macro-in-maschine-plus-standalone). These examples are design inputs, not a popularity survey. Some discussions predate NativeOS 2.4.0. Reproduce each issue on current firmware before planning a workaround.
+## What comes first
+
+A project is missing from the Maschine browser. Can the owner find its files, save a copy to a computer and check it before considering a reset? That is the first end-to-end test. Keep it usable with MCP off.
+
+| Priority | Musician's task | How to demonstrate it |
+| --- | --- | --- |
+| 1. Find and check | Find a project or preset by name, date and folder. Check free space, readable folders and the scope of the last scan. | Locate a saved project outside the recent list. A partial scan or unavailable folder must stay visible as a limitation. Keep the original files untouched. |
+| 2. Take a project home | Download a dedicated project folder, check the extracted files, then open it on a computer. | Check paths and bytes, account for missing or changed files and listen to the reopened project. Call this a copy until recovery to a fresh destination on the unit has been demonstrated. |
+| 3. Explain missing content | Separate a missing file, a library listing problem and an unfinished download. Show what a reset would remove. | Compare a known product with what the owner sees. An active download or an unmatched count alone cannot establish a failed install. |
+| 4. Check project dependencies | Identify sample or plug-in issues that Maschine reports for the loaded project. | Verify the tool schemas and compare results against a disposable project with known sounds. List unresolved references separately from files included in a ZIP. |
+| 5. Diagnose a plug-in | Read a complete discovery error or inspect package compatibility locally. | Confirm the error is actually available. Keep installation and execution outside the file browser. |
+
+### Screensavers for the first major version
+
+Give musicians one place to personalize an idle instrument. Start with Tile Drift. Show the saved look beside the preview, let people adjust motion, speed and lights, then offer explicit apply, verified readback and undo. One owner tested configurable Tile Drift and on-device Manager pairing on a single instrument. The public preview simulates the editor offline. Installer compatibility and recovery still need testing.
+
+Before including a design, check idle load during playback, wake and restoration of controls, safe fallback after a missing preset and recovery to the previous design. A personal photo workflow needs local cropping, metadata removal, a tested transfer and rollback. Keep the general library read-only. A settings session must authorize the specific design and accept only validated options. Do not accept executable themes from the browser.
+
+### Navigation direction
+
+Keep **Sounds** for finding and auditioning samples and presets, **Projects** for copies and comparisons, **Files** for folder navigation and **Instrument** for the two displays and a manual **Check now**. These are design targets. Ship each workflow as it becomes useful. Keep creative experiments and playable simulators separate from the product roadmap.
+
+### Health checks
+
+Show when each fact was measured and what could be checked. The service sees a read-only view of selected folders. A successful read cannot establish that Maschine can write, that the card is healthy or that the library index is complete. Show unknown values explicitly. Avoid a health score. Show a copy's verification time only when a receipt belongs to this unit and project.
+
+Use the current file service for basic checks. For optional diagnostics, first inspect the actual tool schemas in an authorized session. Assess `list_products` and `get_product_tasks` for install state, `list_browser_products` for the visible library, `get_performance` for playback measurements and `list_custom_vsts` for plug-in diagnostics. Verify each result on the instrument before adding a fixed read action. Keep browser-supplied MCP commands out of the service. Leave the Downloads folder outside the music browser. A future bounded diagnostic can report likely package leftovers after checking for active tasks.
+
+### What shaped this order
+
+Community discussions about [card errors](https://community.native-instruments.com/discussion/51968), [missing libraries](https://community.native-instruments.com/discussion/12046), [file management](https://community.native-instruments.com/discussion/9632/maschine-plus-project-file-management), [subfolders](https://community.native-instruments.com/discussion/36250/maschine-user-samples-management) and [plug-in discovery](https://community.native-instruments.com/discussion/52487) informed these tests. Reports include workarounds, questions and older firmware. Reproduce symptoms before recommending a remedy. See [NI's failed download guidance](https://support.native-instruments.com/support/solutions/articles/69000879579-maschine-maschine-download-fails).
 
 ## Resource budget
 
@@ -24,46 +57,27 @@ For a hardware comparison, record a baseline with Maschwing off and a saved, rep
 
 The [device browser](device/README.md) finds files, auditions audio and collects a set across folders. Review shows the full selection before download and offers a choice of library paths or flat numbered files. Project handoff packages a dedicated folder and compares the included files by content across versions. The optional mirror requests still images of both screens. The [hardware report](device/README.md#hardware-test) covers an earlier build. The remaining paths need independent hardware reports.
 
-## Next decisions in priority order
+## How to test project awareness
 
-| Outcome | First useful version | Evidence before expanding access |
-| --- | --- | --- |
-| Bring sounds to the card safely | A dedicated, explicitly enabled inbox for new WAVs. Show source, free space, destination, conflicts and progress. Verify the saved bytes before offering a receipt. | Test short writes, Wi-Fi loss, duplicate names, full disk, storage mode and card removal with synthetic data. Use a separate, narrowly scoped writer. Keep browsing read-only. |
-| Organize presets and projects | User tags, shortlist and a portable manifest. Preview a copy plan that includes known samples and flags unresolved references. Start with copies. | Demonstrate a restored project loading on a second unit. Unknown dependencies block moves. No automatic deletion or overwrites. |
-| Play from an iPad | Show the selected sound, parameter names, ranges, units and values. Build eight large touch controls with fine movement, reset and a snapshot for A/B comparison. Start with a simulated plug-in. | Check a real instrument read-only first. Require a separate opt-in for changes, check the selected target before every change, rate-limit updates, read back values and disarm on disconnect. |
-| Add a plug-in | Show compatible versions, publisher, license, checksum, measured CPU and rollback steps. Start with an offline package inspector and manual installation guide. | Validate Linux x86-64 VST3 bundles on an isolated test host. Require independent hardware evidence. Keep executable installation outside the music browser. |
+Use a saved test project with a written list of pad assignments and original audio. Include a sample from another folder, a recording, two different files with the same name, a multi-zone sound and an unused WAV beside the project. Keep the original unchanged.
 
-The [NI Lab guide](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) describes parameter discovery and changes. The proposed touch controls use those values. A third-party plug-in's desktop graphical interface is outside this plan. See [Schwung](https://github.com/charlesvestal/schwung) for the community model that inspired this project.
+1. Record the files actually referenced and their pad or zone assignments while building the test project. Record what is simply in the folder separately.
+2. Inspect the schemas for `get_location_issues`, `get_project`, `get_sampler` and `get_content_paths` in an authorized session. Check whether they expose original paths and which project they describe. Never load another project silently.
+3. On a disposable copy, record what Maschine reports with all references available and with one known missing sample. An empty issue list cannot tell us which healthy files are used.
+4. Compare an offline reader against the known assignments, including the unused file. Compare its missing-file results with Maschine separately. Report unknowns when a plug-in or format obscures a dependency. Keep offline work read-only. No automatic relinking.
+5. Use [NI's Save As workflow](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/working-with-maschine-) on a separate copy to check what is collected. Record the actual layout and reopen it on the destination. Only consider a move preview after checking every affected project and testing recovery.
+
+## Access and transfers
+
+The private trial displayed a code on the instrument and accepted it in a browser. Verify the on-device prompt, expiry and revocation before relying on it. A pairing code cannot secure plain HTTP or NI's independent MCP endpoint. Keep MCP optional and short-lived. The mirror is manual by default.
+
+The [local inbox rehearsal](inbox/README.md) can proceed in parallel on synthetic data. The first planned device write is a new WAV batch in a fresh Maschwing Imports folder. Require explicit opt-in, authenticated encrypted transport, a separate restricted writer, a destination preview, verified readback and a receipt. Test on spare media before use. Keep operating system files, plug-ins and executable resources out of that writer. Hold rename, move and delete operations until dependencies and recovery are understood.
 
 ## Wi-Fi first
 
 A successful round trip means opening a saved project on the other system, editing a copy and bringing it back without losing the previous version. Test a real Maschine+ → Windows → Maschine+ round trip and repeat on macOS. Today the instrument side is read-only. Verify a package can reopen on desktop before building the return path. Start return transfers with a separately enabled inbox, explicit destination preview and new names. Confirm the target unit and available space, verify bytes after transfer and retain the earlier copy. No silent overwrite, deletion or last-write-wins sync.
 
 Only propose synchronization after a shared baseline exists. Track each version independently and offer a three-way comparison against the last verified handoff. Surface simultaneous changes as conflicts, retain both copies and let the musician decide. Treat project files as opaque. Preserve the relationship between each project and its samples.
-
-## Utilities that fit a music session
-
-**Tile Drift** is a browser prototype under Utilities. A local photo becomes two sliding puzzles. The asset ZIP contains numbered left and right PNGs and a JSON plan. Each side starts in row-major order with the bottom right position empty. Each zero-based slide names the tile position entering the empty space. Reverse the recorded swaps to solve, restore the missing tile and hold the image. The target for a future Lua page is to animate pre-cut tiles, wake on input and coexist with Swarm. Test registration, memory and audio continuity on a spare Custom Resources export before offering installation. This build has no device adapter for Tile Drift.
-
-**Deployment** should show a proposed change list, compatibility and required permissions before acting. Separate artwork and presets from executable packages. Use versioned staging and a restore point for each existing custom resource. Test rollback while preserving unrelated changes, including current screensavers. Keep executable delivery separate from the browser's read-only service.
-
-**Listen and sample** should start with browser playback of a direct radio stream or a musician's own source. Test format support, network interruptions, buffering and independent level control. Explore recording only with material the user can lawfully sample and permission from the source. Preview edits on local copies first. Treat a full instrument-hosted browser, video playback and access to a hardware sampling input as distinct feasibility experiments. No audio routing from a browser into Maschine has been demonstrated here.
-
-## Ideas parked behind reliable transfers
-
-**Network sound sources.** Prototype a source adapter with a name, supported formats, open, stop, buffering status and a bounded stream of audio. Start with a musician's own HTTP source on a trusted network. Explore radio and additional protocols separately. Keep network decoding away from the audio callback, bound memory, handle dropouts and test capture rights and routing. Do not expose a generic URL fetcher from the instrument.
-
-**Retrospective playing.** Investigate an opt-in rolling buffer of recent pad events with timing, velocity and transport context. Offer a preview and commit to a new pattern only on request. Explore audio separately using a visible, bounded memory buffer with clear, disarm and explicit export. No unattended recording, persistent history or continuous SD writes. Measure CPU use, timing and dropouts before considering a hardware trial.
-
-## When to revisit sequencing
-
-Park the standalone sequencer under Offline experiments. It earns a place on the instrument when the musician can send an idea into the intended project as a new native pattern and keep working on Maschine.
-
-The [NI tool list](https://docs.native-instruments.com/online-guides/maschine-plus-manual/en/maschine-plus-lab) documents `create_pattern`, `add_notes`, `get_notes` and `save_project`. Verify the installed tool schemas on an authorized test unit first. Do not patch binary project files or expose a generic MCP endpoint.
-
-1. Start from a disposable copy. Identify the project, group and exact destination pads. Show the musician the note-to-pad mapping, timing, velocity and pattern length. Recheck the target before acting.
-2. With explicit permission, create a separate pattern and read its notes back. Verify existing patterns, clips and scene assignments remain untouched. A timeout requires checking state before any retry.
-3. Save the test project on hardware and reopen it. Compare the notes again and play it on the instrument. Validate clips separately. Keep this outside normal library access.
 
 ## How to help
 

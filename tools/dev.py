@@ -32,12 +32,14 @@ def check():
         CHECK["tracked"]()
     print(f"Checked {len(files)} public source files.",flush=True)
     for args in [
-        ("maschwing.py","--self-test"),("tools/check_catalog.py",),
+        ("maschwing.py","--self-test"),("tools/check_catalog.py",),("alpha2/test_downloads.py",),
         ("device/test_web.py",),("inbox/test_inbox.py",),("tools/test_starter.py",),("device/launch.py","--check"),
         ("device/launch.py","--check","--mirror")
     ]:
         run(sys.executable,"-I","-B",*args)
     run(js,"tools/check_ui.cjs")
+    for script in sorted((ROOT/"alpha2"/"web").glob("*.js")):
+        run(js,"--check",str(script))
     run(js,"--check","tools/pair.js")
     run(sys.executable,"-I","-B","tools/test_pairing.py")
     run(js,"--check","inbox/inbox.js")
@@ -94,6 +96,7 @@ def main():
     commands=parser.add_subparsers(dest="action",required=True)
     commands.add_parser("check",help="Run source checks and Python and Node tests")
     commands.add_parser("build",help="Build an offline HTML demo and verified source ZIP")
+    commands.add_parser("alpha2",help="Try checked project and stereo master downloads on loopback")
     preview=commands.add_parser("preview",help="Serve the device handler on loopback with synthetic data")
     preview.add_argument("--no-mirror",action="store_true",help="Disable the simulated display")
     commands.add_parser("pair",help="Practice pairing with the synthetic library on this computer")
@@ -103,6 +106,7 @@ def main():
     args=parser.parse_args()
     if args.action=="check":check()
     elif args.action=="build":package()
+    elif args.action=="alpha2":runpy.run_path(str(ROOT/"alpha2"/"preview.py"),run_name="__main__")
     elif args.action=="preview":runpy.run_path(str(TOOLS/"preview.py"))["serve"](mirror=not args.no_mirror)
     elif args.action=="pair":runpy.run_path(str(TOOLS/"pairing.py"),run_name="__main__")
     elif args.action=="inbox":runpy.run_path(str(ROOT/"inbox"/"rehearse.py"),run_name="__main__")

@@ -2,6 +2,10 @@
 
 A Wi-Fi companion for **Native Instruments Maschine+ (Maschine Plus)**. Find a project, search your presets, audition a sample and download a copy from your browser. Leave the SD card in and USB Storage off.
 
+## Try the Alpha 2 download preview
+
+[Run the local preview](alpha2/README.md) to check two same-name projects, export their shared sample once and download a four-minute stereo master. This review branch uses synthetic files on your computer. The hardware starter below is still Alpha 1.
+
 ## [Get Alpha 1](https://github.com/dspmax/maschwing/releases/tag/v0.1.0-alpha.1)
 
 | What you want to do | Download |

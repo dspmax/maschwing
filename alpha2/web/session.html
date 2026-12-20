@@ -1,0 +1,18 @@
+<section id="pairPanel" aria-labelledby="pairName">
+ <article>
+  <div class="pairBrand"><svg width="37" height="29" viewBox="0 0 40 30" aria-hidden="true"><g fill="none" stroke="var(--blue)" stroke-linecap="round" stroke-width="4.6"><path d="M3 23 9 7 15 23 21 7 27 23 32 12"/></g><circle cx="34.5" cy="5.1" r="4.1" fill="var(--sun)"/></svg> Maschwing</div><div class="sunset" aria-hidden="true"></div>
+ 
+  <h1 id="pairName">Maschwing</h1>
+  <strong></strong>
+  <form autocomplete="off" hidden novalidate>
+   <label for="pairDigits">Code on Maschine+</label>
+   <input id="pairDigits" type="password" autocomplete="off" inputmode="numeric" enterkeyhint="go" maxlength="6" pattern="[0-9]{6}" spellcheck="false" required>
+   <div class="pairTime">Code expires in <time></time></div>
+   <button class="primary">Connect</button>
+  </form>
+  <p id="pairStartup" role="status">Loading the code field… If it doesn’t appear, <a href="/">reload this page</a> while the code is visible on Maschine+.</p>
+  <output role="status"></output>
+  <button data-refresh hidden>Check again</button>
+  <footer>Use trusted Wi-Fi. End the session when you’re done.</footer>
+ </article>
+</section>
